@@ -1,0 +1,14 @@
+# Persönliche Claude-Einstellungen
+.claude/settings.local.json
+
+# Zugangsdaten niemals ins Repository
+.env
+.env.*
+!.env.local.example
+
+# Private Notizen mit Passwörtern/Keys
+supabase/supabase notes.txt
+
+# Windows
+Thumbs.db
+desktop.ini

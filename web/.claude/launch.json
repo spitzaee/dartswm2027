@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "D:/node.js/npm.cmd",
+      "runtimeArgs": ["--prefix", "D:/DartsWM-Tippspiel/web", "run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "mockup",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5510", "--directory", "D:/DartsWM-Tippspiel/mockup"],
+      "port": 5510
+    }
+  ]
+}

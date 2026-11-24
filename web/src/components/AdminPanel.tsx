@@ -1,0 +1,227 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { addMatch, addPlayer, deleteMatch, deletePlayer, updateMatch } from "@/app/admin-actions";
+import type { SaveResult } from "@/app/actions";
+import { createClient } from "@/lib/supabase/client";
+import type { MatchStatus, Player, Round } from "@/lib/types";
+import { PlayerAvatar } from "./Avatar";
+
+export type AdminMatch = {
+  id: number; round_id: string; bracket_pos: number; player1_id: number | null; player2_id: number | null;
+  scheduled_at: string | null; status: MatchStatus; score1: number | null; score2: number | null;
+};
+
+/** ISO → Wert für <input type="datetime-local"> in lokaler Zeit */
+const toLocalInput = (iso: string | null) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
+const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
+
+type Tab = "results" | "matches" | "players";
+
+export function AdminPanel({ players, rounds, matches }: { players: Player[]; rounds: Round[]; matches: AdminMatch[] }) {
+  const [tab, setTab] = useState<Tab>("results");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const byId = new Map(players.map((p) => [p.id, p]));
+
+  function run(fn: () => Promise<SaveResult>, okText: string) {
+    start(async () => {
+      try {
+        const r = await fn();
+        setMsg(r.ok ? { ok: true, text: okText } : { ok: false, text: r.error });
+        if (r.ok) router.refresh();
+      } catch (e) {
+        setMsg({ ok: false, text: (e as Error).message });
+      }
+    });
+  }
+
+  return (
+    <div>
+      <div className="mb-3.5 flex rounded-xl border border-line bg-card p-1">
+        {([["results", "Ergebnisse"], ["matches", "Spiele"], ["players", "Spieler"]] as [Tab, string][]).map(([k, l]) => (
+          <button key={k} onClick={() => setTab(k)}
+            className={`flex-1 rounded-lg px-2.5 py-2 text-[13px] font-bold ${tab === k ? "bg-card2 text-white" : "text-muted"}`}>{l}</button>
+        ))}
+      </div>
+
+      {msg && <p className={`mb-3 text-sm font-bold ${msg.ok ? "text-green" : "text-red"}`}>{msg.text}</p>}
+
+      {tab === "results" && (
+        <div>
+          {matches.length === 0 && <Empty text="Noch keine Spiele angelegt." />}
+          {matches.map((m) => (
+            <ResultRow key={m.id} m={m} rounds={rounds} byId={byId} pending={pending}
+              onSave={(u) => run(() => updateMatch(m.id, u), "Spiel aktualisiert ✓")} />
+          ))}
+        </div>
+      )}
+
+      {tab === "matches" && (
+        <>
+          <MatchForm players={players} rounds={rounds} pending={pending}
+            onAdd={(m) => run(() => addMatch(m), "Spiel angelegt ✓")} />
+          <div className="section-title">Angelegte Spiele ({matches.length})</div>
+          {matches.map((m) => (
+            <div key={m.id} className="row text-sm">
+              <div className="flex-1">
+                <b>{byId.get(m.player1_id ?? 0)?.name ?? "offen"} – {byId.get(m.player2_id ?? 0)?.name ?? "offen"}</b>
+                <small className="block text-muted">
+                  {rounds.find((r) => r.id === m.round_id)?.name} · Pos. {m.bracket_pos} ·{" "}
+                  {m.scheduled_at ? new Date(m.scheduled_at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "ohne Termin"}
+                </small>
+              </div>
+              <button className="text-red" disabled={pending}
+                onClick={() => confirm("Spiel inkl. aller Tipps löschen?") && run(() => deleteMatch(m.id), "Spiel gelöscht")}>✕</button>
+            </div>
+          ))}
+        </>
+      )}
+
+      {tab === "players" && (
+        <>
+          <PlayerForm pending={pending} onAdd={(p) => run(() => addPlayer(p), "Spieler angelegt ✓")} />
+          <div className="section-title">Spieler ({players.length})</div>
+          {players.map((p) => (
+            <div key={p.id} className="row text-sm">
+              <PlayerAvatar player={p} size={40} />
+              <div className="flex-1">
+                <b>{p.name}</b>
+                <small className="block text-muted">{p.country_code} · #{p.world_rank ?? "–"} · {p.nickname ?? ""}</small>
+              </div>
+              <button className="text-red" disabled={pending}
+                onClick={() => confirm(`${p.name} löschen?`) && run(() => deletePlayer(p.id), "Spieler gelöscht")}>✕</button>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  return <div className="card text-center text-sm text-muted">{text}</div>;
+}
+
+function ResultRow({ m, rounds, byId, pending, onSave }: {
+  m: AdminMatch; rounds: Round[]; byId: Map<number, Player>; pending: boolean;
+  onSave: (u: { status: MatchStatus; score1: number | null; score2: number | null; scheduled_at: string | null }) => void;
+}) {
+  const [status, setStatus] = useState<MatchStatus>(m.status);
+  const [s1, setS1] = useState(m.score1?.toString() ?? "");
+  const [s2, setS2] = useState(m.score2?.toString() ?? "");
+  const [when, setWhen] = useState(toLocalInput(m.scheduled_at));
+  const round = rounds.find((r) => r.id === m.round_id);
+  const num = (v: string) => (v === "" ? null : Number(v));
+
+  return (
+    <div className="card mb-3 text-sm">
+      <div className="mb-2 flex justify-between text-muted">
+        <span>{round?.name} · Best of {round ? 2 * round.sets_to_win - 1 : "?"}</span><span>#{m.id}</span>
+      </div>
+      <div className="mb-3 grid grid-cols-[1fr_auto_auto_auto_1fr] items-center gap-2">
+        <b className="text-right">{byId.get(m.player1_id ?? 0)?.name ?? "offen"}</b>
+        <input className="input !w-12 !px-1 text-center" inputMode="numeric" value={s1} onChange={(e) => setS1(e.target.value)} />
+        <span>:</span>
+        <input className="input !w-12 !px-1 text-center" inputMode="numeric" value={s2} onChange={(e) => setS2(e.target.value)} />
+        <b>{byId.get(m.player2_id ?? 0)?.name ?? "offen"}</b>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <select className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value as MatchStatus)}>
+          <option value="scheduled">Angesetzt</option>
+          <option value="live">Live</option>
+          <option value="finished">Beendet</option>
+          <option value="cancelled">Abgesagt</option>
+        </select>
+        <input type="datetime-local" className="input !w-auto flex-1" value={when} onChange={(e) => setWhen(e.target.value)} />
+        <button className="btn" disabled={pending}
+          onClick={() => onSave({ status, score1: num(s1), score2: num(s2), scheduled_at: fromLocalInput(when) })}>Speichern</button>
+      </div>
+    </div>
+  );
+}
+
+function MatchForm({ players, rounds, pending, onAdd }: {
+  players: Player[]; rounds: Round[]; pending: boolean;
+  onAdd: (m: { round_id: string; bracket_pos: number; player1_id: number | null; player2_id: number | null; scheduled_at: string | null }) => void;
+}) {
+  const [round, setRound] = useState(rounds[0]?.id ?? "r1");
+  const [pos, setPos] = useState("1");
+  const [p1, setP1] = useState("");
+  const [p2, setP2] = useState("");
+  const [when, setWhen] = useState("");
+  const sel = (v: string, set: (v: string) => void, label: string) => (
+    <select className="input" value={v} onChange={(e) => set(e.target.value)}>
+      <option value="">{label} (offen)</option>
+      {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+    </select>
+  );
+  return (
+    <form className="card flex flex-col gap-2 text-sm" onSubmit={(e) => {
+      e.preventDefault();
+      onAdd({ round_id: round, bracket_pos: Number(pos), player1_id: p1 ? Number(p1) : null, player2_id: p2 ? Number(p2) : null, scheduled_at: fromLocalInput(when) });
+    }}>
+      <b>Neues Spiel</b>
+      <div className="flex gap-2">
+        <select className="input" value={round} onChange={(e) => setRound(e.target.value)}>
+          {rounds.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+        </select>
+        <input className="input !w-28" type="number" min={1} value={pos} onChange={(e) => setPos(e.target.value)} title="Position im Turnierbaum" />
+      </div>
+      {sel(p1, setP1, "Spieler 1")}
+      {sel(p2, setP2, "Spieler 2")}
+      <label className="text-muted">Angesetzte Startzeit (Tippschluss 30 min vorher)</label>
+      <input className="input" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+      <button className="btn" disabled={pending}>Spiel anlegen</button>
+    </form>
+  );
+}
+
+function PlayerForm({ pending, onAdd }: {
+  pending: boolean;
+  onAdd: (p: { name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string }) => void;
+}) {
+  const [f, setF] = useState({ name: "", nickname: "", country_code: "", world_rank: "", photo_url: "" });
+  const [upMsg, setUpMsg] = useState("");
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+
+  async function upload(file: File) {
+    setUpMsg("Lade hoch…");
+    const supabase = createClient();
+    const path = `${Date.now()}-${file.name.replace(/[^a-z0-9.]/gi, "_")}`;
+    const { error } = await supabase.storage.from("players").upload(path, file, { contentType: file.type });
+    if (error) return setUpMsg(`Fehler: ${error.message}`);
+    setF((x) => ({ ...x, photo_url: supabase.storage.from("players").getPublicUrl(path).data.publicUrl }));
+    setUpMsg("Foto hochgeladen ✓");
+  }
+
+  return (
+    <form className="card flex flex-col gap-2 text-sm" onSubmit={(e) => {
+      e.preventDefault();
+      onAdd({ ...f, world_rank: f.world_rank ? Number(f.world_rank) : null });
+      setF({ name: "", nickname: "", country_code: "", world_rank: "", photo_url: "" });
+      setUpMsg("");
+    }}>
+      <b>Neuer Spieler</b>
+      <input className="input" placeholder="Name, z. B. Luke Littler" value={f.name} onChange={set("name")} required />
+      <input className="input" placeholder="Spitzname, z. B. The Nuke" value={f.nickname} onChange={set("nickname")} />
+      <div className="flex gap-2">
+        <input className="input" placeholder="Land (ENG, GER …)" maxLength={3} value={f.country_code} onChange={set("country_code")} />
+        <input className="input" placeholder="Weltrangliste" type="number" value={f.world_rank} onChange={set("world_rank")} />
+      </div>
+      <div className="flex items-center gap-2">
+        <input className="input" placeholder="Foto-URL (oder hochladen →)" value={f.photo_url} onChange={set("photo_url")} />
+        <label className="btn !bg-card2 !text-white cursor-pointer">
+          📷<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+        </label>
+      </div>
+      {upMsg && <span className="text-muted">{upMsg}</span>}
+      <button className="btn" disabled={pending}>Spieler anlegen</button>
+    </form>
+  );
+}
