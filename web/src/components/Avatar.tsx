@@ -18,7 +18,8 @@ const initials = (n: string) => n.split(" ").map((w) => w[0]).slice(0, 2).join("
 /** Rundes Avatar für Mitspieler */
 export function UserAvatar({ name, url, size = 36 }: { name: string; url?: string | null; size?: number }) {
   return (
-    <div className="av" style={{ width: size, height: size, fontSize: size * 0.4, background: gradientFor(name) }}>
+    <div className={`av ${url ? "zoomable" : ""}`} style={{ width: size, height: size, fontSize: size * 0.4, background: gradientFor(name) }}
+      data-zoom-src={url ?? undefined} data-zoom-title={url ? name : undefined}>
       {url ? <img src={url} alt={name} /> : name[0]?.toUpperCase()}
     </div>
   );
@@ -28,7 +29,11 @@ export function UserAvatar({ name, url, size = 36 }: { name: string; url?: strin
 export function PlayerAvatar({ player, size = 56 }: { player: Player | null; size?: number }) {
   if (!player) return <div className="av p" style={{ width: size, height: size, background: "var(--card2)" }}>?</div>;
   return (
-    <div className="av p" style={{ width: size, height: size, fontSize: size * 0.34, background: gradientFor(player.name) }}>
+    <div className={`av p ${player.photo_url ? "zoomable" : ""}`}
+      style={{ width: size, height: size, fontSize: size * 0.34, background: gradientFor(player.name) }}
+      data-zoom-src={player.photo_url ?? undefined}
+      data-zoom-title={player.photo_url ? player.name : undefined}
+      data-zoom-sub={player.photo_url ? [player.nickname, player.country_code, player.world_rank ? `#${player.world_rank}` : null].filter(Boolean).join(" · ") : undefined}>
       {player.photo_url ? <img src={player.photo_url} alt={player.name} /> : initials(player.name)}
       {player.country_code && size >= 40 && <span className="cc">{player.country_code}</span>}
     </div>
