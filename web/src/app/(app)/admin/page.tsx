@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { AdminPanel, type AdminMatch } from "@/components/AdminPanel";
 import { getCurrentUser } from "@/lib/data";
+import { demoMatches, demoPlayers } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Player, Round } from "@/lib/types";
@@ -8,7 +9,20 @@ import type { Player, Round } from "@/lib/types";
 export default async function AdminPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!isSupabaseConfigured || !user.isAdmin) {
+  if (!isSupabaseConfigured) {
+    // Demo-Modus: Ansicht mit Beispieldaten (Speichern ist deaktiviert)
+    const [dm, dp] = [demoMatches(), demoPlayers()];
+    return (
+      <>
+        <h2 className="mx-1 mt-1.5 mb-3.5 text-[22px] font-extrabold">🛠️ Admin (Demo)</h2>
+        <AdminPanel players={dp} rounds={[{ id: "r2", name: "2. Runde", sets_to_win: 3 }]}
+          stats={{ total_180s: null, total_9darters: null }}
+          matches={dm.map((m, i) => ({ id: m.id, round_id: m.round.id, bracket_pos: i + 1, player1_id: m.p1?.id ?? null,
+            player2_id: m.p2?.id ?? null, scheduled_at: m.scheduled_at, status: m.status, score1: m.score1, score2: m.score2 }))} />
+      </>
+    );
+  }
+  if (!user.isAdmin) {
     return (
       <div className="card mt-2 text-center">
         <b>Kein Zugriff</b>

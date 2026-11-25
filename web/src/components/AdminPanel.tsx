@@ -6,6 +6,7 @@ import type { SaveResult } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MatchStatus, Player, Round } from "@/lib/types";
 import { PlayerAvatar } from "./Avatar";
+import { QuickResults } from "./QuickResults";
 
 export type AdminMatch = {
   id: number; round_id: string; bracket_pos: number; player1_id: number | null; player2_id: number | null;
@@ -20,13 +21,13 @@ const toLocalInput = (iso: string | null) => {
 };
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 
-type Tab = "results" | "matches" | "players" | "bonus";
+type Tab = "today" | "results" | "matches" | "players" | "bonus";
 type Stats = { total_180s: number | null; total_9darters: number | null };
 
 export function AdminPanel({ players, rounds, matches, stats }: {
   players: Player[]; rounds: Round[]; matches: AdminMatch[]; stats: Stats;
 }) {
-  const [tab, setTab] = useState<Tab>("results");
+  const [tab, setTab] = useState<Tab>("today");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -47,13 +48,18 @@ export function AdminPanel({ players, rounds, matches, stats }: {
   return (
     <div>
       <div className="mb-3.5 flex rounded-xl border border-line bg-card p-1">
-        {([["results", "Ergebnisse"], ["matches", "Spiele"], ["players", "Spieler"], ["bonus", "Bonus"]] as [Tab, string][]).map(([k, l]) => (
+        {([["today", "Heute"], ["results", "Alle"], ["matches", "Spiele"], ["players", "Spieler"], ["bonus", "Bonus"]] as [Tab, string][]).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
             className={`flex-1 rounded-lg px-2.5 py-2 text-[13px] font-bold ${tab === k ? "bg-card2 text-white" : "text-muted"}`}>{l}</button>
         ))}
       </div>
 
       {msg && <p className={`mb-3 text-sm font-bold ${msg.ok ? "text-green" : "text-red"}`}>{msg.text}</p>}
+
+      {tab === "today" && (
+        <QuickResults matches={matches} rounds={rounds} byId={byId} pending={pending}
+          onSave={(id, u) => run(() => updateMatch(id, u), u.status === "finished" ? `Ergebnis ${u.score1}:${u.score2} gespeichert ✓` : "Spiel aktualisiert ✓")} />
+      )}
 
       {tab === "results" && (
         <div>

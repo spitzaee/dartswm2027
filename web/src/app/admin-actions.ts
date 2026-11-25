@@ -2,10 +2,12 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { MatchStatus } from "@/lib/types";
 import type { SaveResult } from "./actions";
 
 async function adminClient() {
+  if (!isSupabaseConfigured) throw new Error("Im Demo-Modus nicht verfügbar.");
   const user = await getCurrentUser();
   if (!user?.isAdmin) throw new Error("Nur für Admins.");
   return createClient();
