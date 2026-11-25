@@ -5,6 +5,7 @@ export type Player = {
   country_code: string | null;
   world_rank: number | null;
   photo_url: string | null;
+  is_debutant?: boolean;
 };
 
 export type Round = { id: string; name: string; sets_to_win: number };
@@ -32,9 +33,10 @@ export type LeaderRow = {
   user_id: string;
   display_name: string;
   avatar_url: string | null;
-  points: number;
+  points: number;          // gesamt = Spieltipps + Bonus
   exact_hits: number;
   rated_tips: number;
+  bonus_points?: number;
 };
 
 export const LOCK_MINUTES = 30;

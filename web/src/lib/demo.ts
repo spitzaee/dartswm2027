@@ -22,6 +22,20 @@ const P = {
   heta: pl(14, "Damon Heta", "The Heat", "AUS", 14),
 };
 
+const EXTRA: Player[] = [
+  pl(15, "Mensur Suljović", "The Gentle", "AUT", 41),
+  pl(16, "Rusty-Jake Rodriguez", "Rusty", "AUT", 58),
+  pl(17, "Florian Hempel", "Hempi", "GER", 52),
+  { ...pl(18, "Stefan Bellmont", "The Swiss", "SUI", 96), is_debutant: true },
+  { ...pl(19, "Ryusei Azemoto", "Ryu", "JPN", 88), is_debutant: true },
+  pl(20, "Paolo Nebrida", "The Filipino", "PHI", 77),
+  { ...pl(21, "Danny Lauby", "Lauby", "USA", 70), is_debutant: true },
+];
+
+export function demoPlayers(): Player[] {
+  return [...Object.values(P), ...EXTRA];
+}
+
 const R2: Round = { id: "r2", name: "2. Runde", sets_to_win: 3 };
 
 export function demoMatches(): MatchView[] {

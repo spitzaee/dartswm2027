@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { addMatch, addPlayer, deleteMatch, deletePlayer, updateMatch } from "@/app/admin-actions";
+import { addMatch, addPlayer, deleteMatch, deletePlayer, setPlayerDebutant, setStat, updateMatch } from "@/app/admin-actions";
 import type { SaveResult } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MatchStatus, Player, Round } from "@/lib/types";
@@ -20,9 +20,12 @@ const toLocalInput = (iso: string | null) => {
 };
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 
-type Tab = "results" | "matches" | "players";
+type Tab = "results" | "matches" | "players" | "bonus";
+type Stats = { total_180s: number | null; total_9darters: number | null };
 
-export function AdminPanel({ players, rounds, matches }: { players: Player[]; rounds: Round[]; matches: AdminMatch[] }) {
+export function AdminPanel({ players, rounds, matches, stats }: {
+  players: Player[]; rounds: Round[]; matches: AdminMatch[]; stats: Stats;
+}) {
   const [tab, setTab] = useState<Tab>("results");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -44,7 +47,7 @@ export function AdminPanel({ players, rounds, matches }: { players: Player[]; ro
   return (
     <div>
       <div className="mb-3.5 flex rounded-xl border border-line bg-card p-1">
-        {([["results", "Ergebnisse"], ["matches", "Spiele"], ["players", "Spieler"]] as [Tab, string][]).map(([k, l]) => (
+        {([["results", "Ergebnisse"], ["matches", "Spiele"], ["players", "Spieler"], ["bonus", "Bonus"]] as [Tab, string][]).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
             className={`flex-1 rounded-lg px-2.5 py-2 text-[13px] font-bold ${tab === k ? "bg-card2 text-white" : "text-muted"}`}>{l}</button>
         ))}
@@ -94,12 +97,45 @@ export function AdminPanel({ players, rounds, matches }: { players: Player[]; ro
                 <b>{p.name}</b>
                 <small className="block text-muted">{p.country_code} · #{p.world_rank ?? "–"} · {p.nickname ?? ""}</small>
               </div>
+              <button disabled={pending} title="WM-Debütant umschalten"
+                className={`pill ${p.is_debutant ? "ok" : ""}`}
+                onClick={() => run(() => setPlayerDebutant(p.id, !p.is_debutant), p.is_debutant ? "Debütant entfernt" : "Als Debütant markiert ✓")}>
+                ✨ {p.is_debutant ? "Debütant" : "kein Deb."}
+              </button>
               <button className="text-red" disabled={pending}
                 onClick={() => confirm(`${p.name} löschen?`) && run(() => deletePlayer(p.id), "Spieler gelöscht")}>✕</button>
             </div>
           ))}
         </>
       )}
+
+      {tab === "bonus" && (
+        <div className="card flex flex-col gap-3 text-sm">
+          <b>Turnier-Zahlen für die Schätzfragen</b>
+          <p className="text-xs text-muted">
+            Die Punkte werden erst vergeben, wenn das Finale beendet ist und der Wert eingetragen ist.
+            Die anderen Bonustipps (Weltmeister, Halbfinalisten, „am weitesten“) werden automatisch aus den Ergebnissen berechnet.
+          </p>
+          <StatRow label="💯 Anzahl 180er" value={stats.total_180s} pending={pending}
+            onSave={(v) => run(() => setStat("total_180s", v), "180er gespeichert ✓")} />
+          <StatRow label="9️⃣ Anzahl 9-Darter" value={stats.total_9darters} pending={pending}
+            onSave={(v) => run(() => setStat("total_9darters", v), "9-Darter gespeichert ✓")} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StatRow({ label, value, pending, onSave }: {
+  label: string; value: number | null; pending: boolean; onSave: (v: number | null) => void;
+}) {
+  const [v, setV] = useState(value?.toString() ?? "");
+  return (
+    <div className="flex items-center gap-2">
+      <span className="flex-1 font-bold">{label}</span>
+      <input className="input !w-28 text-center" inputMode="numeric" value={v} placeholder="–"
+        onChange={(e) => setV(e.target.value.replace(/\D/g, ""))} />
+      <button className="btn" disabled={pending} onClick={() => onSave(v === "" ? null : Number(v))}>Speichern</button>
     </div>
   );
 }
@@ -184,9 +220,10 @@ function MatchForm({ players, rounds, pending, onAdd }: {
 
 function PlayerForm({ pending, onAdd }: {
   pending: boolean;
-  onAdd: (p: { name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string }) => void;
+  onAdd: (p: { name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string; is_debutant: boolean }) => void;
 }) {
   const [f, setF] = useState({ name: "", nickname: "", country_code: "", world_rank: "", photo_url: "" });
+  const [debut, setDebut] = useState(false);
   const [upMsg, setUpMsg] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
@@ -203,7 +240,8 @@ function PlayerForm({ pending, onAdd }: {
   return (
     <form className="card flex flex-col gap-2 text-sm" onSubmit={(e) => {
       e.preventDefault();
-      onAdd({ ...f, world_rank: f.world_rank ? Number(f.world_rank) : null });
+      onAdd({ ...f, world_rank: f.world_rank ? Number(f.world_rank) : null, is_debutant: debut });
+      setDebut(false);
       setF({ name: "", nickname: "", country_code: "", world_rank: "", photo_url: "" });
       setUpMsg("");
     }}>
@@ -221,6 +259,10 @@ function PlayerForm({ pending, onAdd }: {
         </label>
       </div>
       {upMsg && <span className="text-muted">{upMsg}</span>}
+      <label className="flex items-center gap-2 text-muted">
+        <input type="checkbox" checked={debut} onChange={(e) => setDebut(e.target.checked)} className="h-4 w-4 accent-[var(--green)]" />
+        ✨ WM-Debütant (erste WM-Teilnahme)
+      </label>
       <button className="btn" disabled={pending}>Spieler anlegen</button>
     </form>
   );

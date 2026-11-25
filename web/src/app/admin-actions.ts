@@ -18,8 +18,20 @@ function done(error: { message: string } | null): SaveResult {
 }
 
 export type PlayerInput = {
-  name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string;
+  name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string; is_debutant: boolean;
 };
+
+export async function setPlayerDebutant(id: number, is_debutant: boolean): Promise<SaveResult> {
+  const supabase = await adminClient();
+  return done((await supabase.from("players").update({ is_debutant }).eq("id", id)).error);
+}
+
+export async function setStat(key: "total_180s" | "total_9darters", value: number | null): Promise<SaveResult> {
+  if (value !== null && (!Number.isInteger(value) || value < 0)) return { ok: false, error: "Ungültige Zahl." };
+  const supabase = await adminClient();
+  return done((await supabase.from("tournament_stats")
+    .update({ value, updated_at: new Date().toISOString() }).eq("key", key)).error);
+}
 
 export async function addPlayer(p: PlayerInput): Promise<SaveResult> {
   if (p.name.trim().length < 3) return { ok: false, error: "Name fehlt." };
@@ -30,6 +42,7 @@ export async function addPlayer(p: PlayerInput): Promise<SaveResult> {
     country_code: p.country_code.trim().toUpperCase() || null,
     world_rank: p.world_rank,
     photo_url: p.photo_url.trim() || null,
+    is_debutant: p.is_debutant,
   });
   return done(error);
 }

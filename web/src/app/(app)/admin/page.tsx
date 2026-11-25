@@ -18,12 +18,14 @@ export default async function AdminPage() {
   }
 
   const supabase = await createClient();
-  const [players, rounds, matches] = await Promise.all([
+  const [players, rounds, matches, stats] = await Promise.all([
     supabase.from("players").select("*").order("world_rank", { ascending: true, nullsFirst: false }),
     supabase.from("rounds").select("*").order("sort_order"),
     supabase.from("matches").select("id, round_id, bracket_pos, player1_id, player2_id, scheduled_at, status, score1, score2")
       .order("scheduled_at", { ascending: true, nullsFirst: false }),
+    supabase.from("tournament_stats").select("key, value"),
   ]);
+  const statMap = Object.fromEntries((stats.data ?? []).map((s) => [s.key, s.value as number | null]));
 
   return (
     <>
@@ -32,6 +34,7 @@ export default async function AdminPage() {
         players={(players.data ?? []) as Player[]}
         rounds={(rounds.data ?? []) as Round[]}
         matches={(matches.data ?? []) as AdminMatch[]}
+        stats={{ total_180s: statMap.total_180s ?? null, total_9darters: statMap.total_9darters ?? null }}
       />
     </>
   );
