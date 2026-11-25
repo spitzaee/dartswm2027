@@ -1,0 +1,72 @@
+<!-- Supabase → Authentication → Emails → Templates → "Confirm signup"
+     (bekommt jeder Kollege bei seiner allerersten Anmeldung)
+     Betreff: 🎯 Willkommen beim DartsWM2027-Tippspiel! -->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Willkommen bei DartsWM2027</title>
+</head>
+<body style="margin:0;padding:0;background:#0a0c10;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0a0c10;">
+  <tr><td align="center" style="padding:32px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#eef1f6;">
+
+      <!-- Logo -->
+      <tr><td align="center" style="padding-bottom:24px;">
+        <div style="font-size:44px;line-height:1;">🎯</div>
+        <div style="font-size:26px;font-weight:800;margin-top:10px;letter-spacing:.3px;">DartsWM<span style="color:#1fd17a;">2027</span></div>
+        <div style="font-size:13px;color:#8a93a6;margin-top:4px;">Passau – Wien – Tirol</div>
+      </td></tr>
+
+      <!-- Karte -->
+      <tr><td style="background:#151922;border:1px solid #252b38;border-radius:16px;padding:28px 24px;">
+        <div style="font-size:20px;font-weight:800;margin-bottom:10px;">Willkommen am Oche! 🏆</div>
+        <div style="font-size:15px;line-height:1.55;color:#c9d1dc;">
+          Schön, dass du beim DartsWM2027-Tippspiel dabei bist.
+          Gib diesen Code in der App ein – danach kannst du sofort loslegen.
+        </div>
+
+        <!-- Code -->
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:22px 0 6px;">
+          <tr><td align="center" style="background:#0f1218;border:1px dashed #1fd17a;border-radius:14px;padding:16px 8px;">
+            <div style="font-size:12px;color:#8a93a6;letter-spacing:1px;font-weight:700;">DEIN CODE</div>
+            <div style="font-size:34px;font-weight:800;letter-spacing:8px;color:#1fd17a;font-family:Consolas,'Courier New',monospace;margin-top:4px;">{{ .Token }}</div>
+          </td></tr>
+        </table>
+
+        <!-- Link als Alternative -->
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:18px 0 22px;">
+          <tr><td align="center">
+            <div style="font-size:13px;color:#8a93a6;margin-bottom:10px;">oder direkt per Klick:</div>
+            <a href="{{ .ConfirmationURL }}"
+               style="display:inline-block;background:#1b202b;border:1px solid #252b38;color:#eef1f6;font-size:15px;font-weight:700;text-decoration:none;padding:11px 26px;border-radius:12px;">
+              Bestätigen & loslegen 🎯
+            </a>
+            <div style="font-size:12px;color:#5d6578;margin-top:10px;">📱 Am iPhone mit der App am Home-Bildschirm bitte den Code verwenden.</div>
+          </td></tr>
+        </table>
+
+        <!-- Erste Schritte -->
+        <div style="font-size:14px;font-weight:800;margin-bottom:8px;">So geht's los:</div>
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;color:#c9d1dc;line-height:1.5;">
+          <tr><td style="padding:3px 0;">📷&nbsp; Profilbild hochladen – oben rechts auf dein Avatar tippen</td></tr>
+          <tr><td style="padding:3px 0;">🎯&nbsp; Spiele tippen – bis 30 Minuten vor Spielbeginn</td></tr>
+          <tr><td style="padding:3px 0;">🏆&nbsp; Bonustipps abgeben – Weltmeister, Finalisten & Co.</td></tr>
+          <tr><td style="padding:3px 0;">📱&nbsp; Tipp: Seite zum Startbildschirm hinzufügen – dann ist's wie eine App</td></tr>
+        </table>
+      </td></tr>
+
+      <!-- Footer -->
+      <tr><td align="center" style="padding:24px 8px 0;font-size:12px;line-height:1.5;color:#5d6578;">
+        Code und Link sind 1 Stunde gültig. Du hast dich nicht angemeldet? Dann ignoriere diese Mail einfach.<br>
+        <a href="{{ .SiteURL }}" style="color:#5d6578;">dartswm2027.vercel.app</a>
+      </td></tr>
+
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
