@@ -5,7 +5,7 @@ import type { MatchView, Player } from "./types";
    Reine Funktionen – laufen auf dem Server und im Browser.
    ===================================================================== */
 
-export type BonusFilter = "all" | "german" | "outsider" | "world" | "debut";
+export type BonusFilter = "all" | "german" | "outsider" | "world" | "debut" | "women";
 export type BonusKind = "champion" | "semis" | "furthest" | "estimate";
 export type StatKey = "total_180s" | "total_9darters";
 
@@ -35,6 +35,8 @@ export const BONUS_CATEGORIES: BonusCategory[] = [
     hint: "Wer von außerhalb Europas kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
   { id: "debut", label: "Bester WM-Debütant", emoji: "✨", kind: "furthest", picks: 1, points: 6, filter: "debut",
     hint: "Wer von den WM-Neulingen kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
+  { id: "women", label: "Beste Frau", emoji: "👩", kind: "furthest", picks: 1, points: 6, filter: "women",
+    hint: "Welche Spielerin kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
   { id: "s180", label: "Anzahl 180er", emoji: "💯", kind: "estimate", picks: 0, points: 6, exactPoints: 12, filter: "all",
     stat: "total_180s", hint: "Wie viele 180er fallen im ganzen Turnier? Exakt: 12 Punkte, sonst der Nächste: 6 Punkte." },
   { id: "nine", label: "Anzahl 9-Darter", emoji: "9️⃣", kind: "estimate", picks: 0, points: 2, exactPoints: 2, filter: "all",
@@ -56,6 +58,7 @@ export function isEligible(p: Player, filter: BonusFilter): boolean {
     case "outsider": return p.world_rank === null || p.world_rank > 32;
     case "world": return cc !== "" && !EUROPE.has(cc);
     case "debut": return Boolean(p.is_debutant);
+    case "women": return Boolean(p.is_female);
     default: return true;
   }
 }

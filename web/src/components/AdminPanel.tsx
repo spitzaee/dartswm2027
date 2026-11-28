@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { addMatch, addPlayer, deleteMatch, deletePlayer, setPlayerDebutant, setStat, updateMatch } from "@/app/admin-actions";
+import { addMatch, addPlayer, deleteMatch, deletePlayer, setPlayerDebutant, setPlayerFemale, setStat, updateMatch } from "@/app/admin-actions";
 import type { SaveResult } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MatchStatus, Player, Round } from "@/lib/types";
@@ -107,6 +107,11 @@ export function AdminPanel({ players, rounds, matches, stats }: {
                 className={`pill ${p.is_debutant ? "ok" : ""}`}
                 onClick={() => run(() => setPlayerDebutant(p.id, !p.is_debutant), p.is_debutant ? "Debütant entfernt" : "Als Debütant markiert ✓")}>
                 ✨ {p.is_debutant ? "Debütant" : "kein Deb."}
+              </button>
+              <button disabled={pending} title="Spielerin umschalten"
+                className={`pill ${p.is_female ? "ok" : ""}`}
+                onClick={() => run(() => setPlayerFemale(p.id, !p.is_female), p.is_female ? "Markierung Frau entfernt" : "Als Spielerin markiert ✓")}>
+                ♀ {p.is_female ? "Frau" : "–"}
               </button>
               <button className="text-red" disabled={pending}
                 onClick={() => confirm(`${p.name} löschen?`) && run(() => deletePlayer(p.id), "Spieler gelöscht")}>✕</button>
@@ -226,10 +231,11 @@ function MatchForm({ players, rounds, pending, onAdd }: {
 
 function PlayerForm({ pending, onAdd }: {
   pending: boolean;
-  onAdd: (p: { name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string; is_debutant: boolean }) => void;
+  onAdd: (p: { name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string; is_debutant: boolean; is_female: boolean }) => void;
 }) {
   const [f, setF] = useState({ name: "", nickname: "", country_code: "", world_rank: "", photo_url: "" });
   const [debut, setDebut] = useState(false);
+  const [female, setFemale] = useState(false);
   const [upMsg, setUpMsg] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
@@ -246,8 +252,9 @@ function PlayerForm({ pending, onAdd }: {
   return (
     <form className="card flex flex-col gap-2 text-sm" onSubmit={(e) => {
       e.preventDefault();
-      onAdd({ ...f, world_rank: f.world_rank ? Number(f.world_rank) : null, is_debutant: debut });
+      onAdd({ ...f, world_rank: f.world_rank ? Number(f.world_rank) : null, is_debutant: debut, is_female: female });
       setDebut(false);
+      setFemale(false);
       setF({ name: "", nickname: "", country_code: "", world_rank: "", photo_url: "" });
       setUpMsg("");
     }}>
@@ -268,6 +275,10 @@ function PlayerForm({ pending, onAdd }: {
       <label className="flex items-center gap-2 text-muted">
         <input type="checkbox" checked={debut} onChange={(e) => setDebut(e.target.checked)} className="h-4 w-4 accent-[var(--green)]" />
         ✨ WM-Debütant (erste WM-Teilnahme)
+      </label>
+      <label className="flex items-center gap-2 text-muted">
+        <input type="checkbox" checked={female} onChange={(e) => setFemale(e.target.checked)} className="h-4 w-4 accent-[var(--green)]" />
+        ♀ Spielerin (für „Beste Frau“)
       </label>
       <button className="btn" disabled={pending}>Spieler anlegen</button>
     </form>

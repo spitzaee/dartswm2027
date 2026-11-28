@@ -52,7 +52,7 @@ export function PlayerPicker({ title, players, selectedId, takenIds, onPick, onC
                 <div className="flex-1">
                   <b className="text-[15px]">{p.name}</b>
                   <small className="block text-xs text-muted">
-                    {p.country_code} · #{p.world_rank ?? "–"}{p.nickname ? ` · ${p.nickname}` : ""}{p.is_debutant ? " · ✨ Debütant" : ""}
+                    {p.country_code} · #{p.world_rank ?? "–"}{p.nickname ? ` · ${p.nickname}` : ""}{p.is_debutant ? " · ✨ Debütant" : ""}{p.is_female ? " · ♀" : ""}
                   </small>
                 </div>
                 {sel && <span className="font-bold text-green">✓</span>}

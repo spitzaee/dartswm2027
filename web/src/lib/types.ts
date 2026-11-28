@@ -6,6 +6,7 @@ export type Player = {
   world_rank: number | null;
   photo_url: string | null;
   is_debutant?: boolean;
+  is_female?: boolean;
 };
 
 export type Round = { id: string; name: string; sets_to_win: number };

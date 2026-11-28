@@ -20,12 +20,17 @@ function done(error: { message: string } | null): SaveResult {
 }
 
 export type PlayerInput = {
-  name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string; is_debutant: boolean;
+  name: string; nickname: string; country_code: string; world_rank: number | null; photo_url: string; is_debutant: boolean; is_female: boolean;
 };
 
 export async function setPlayerDebutant(id: number, is_debutant: boolean): Promise<SaveResult> {
   const supabase = await adminClient();
   return done((await supabase.from("players").update({ is_debutant }).eq("id", id)).error);
+}
+
+export async function setPlayerFemale(id: number, is_female: boolean): Promise<SaveResult> {
+  const supabase = await adminClient();
+  return done((await supabase.from("players").update({ is_female }).eq("id", id)).error);
 }
 
 export async function setStat(key: "total_180s" | "total_9darters", value: number | null): Promise<SaveResult> {
@@ -45,6 +50,7 @@ export async function addPlayer(p: PlayerInput): Promise<SaveResult> {
     world_rank: p.world_rank,
     photo_url: p.photo_url.trim() || null,
     is_debutant: p.is_debutant,
+    is_female: p.is_female,
   });
   return done(error);
 }

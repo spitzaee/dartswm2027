@@ -30,6 +30,9 @@ const EXTRA: Player[] = [
   { ...pl(19, "Ryusei Azemoto", "Ryu", "JPN", 88), is_debutant: true },
   pl(20, "Paolo Nebrida", "The Filipino", "PHI", 77),
   { ...pl(21, "Danny Lauby", "Lauby", "USA", 70), is_debutant: true },
+  { ...pl(22, "Beau Greaves", "Queen of the Palace", "ENG", 64), is_female: true },
+  { ...pl(23, "Fallon Sherrock", "Queen of the Palace", "ENG", 110), is_female: true },
+  { ...pl(24, "Noa-Lynn van Leuven", "The Duchess", "NED", 99), is_female: true },
 ];
 
 export function demoPlayers(): Player[] {
