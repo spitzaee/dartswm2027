@@ -60,7 +60,7 @@ function RoundList({ round, slots, myPicks }: { round: RoundId; slots: Slot[]; m
         const header = sec > 0 && slots.length > 8 && (i === 0 || sectionOf(round, slots[i - 1].pos) !== sec);
         return (
           <div key={s.pos}>
-            {header && <div className="section-title !mt-4">Sektion {sec}</div>}
+            {header && <div className="section-title !mt-4">Zweig {sec}</div>}
             <SlotCard slot={s} myPicks={myPicks} />
           </div>
         );

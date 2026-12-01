@@ -7,7 +7,7 @@ import {
 import { demoLeaderboard, demoMatches, demoPlayers } from "./demo";
 import { createClient } from "./supabase/server";
 import { isSupabaseConfigured } from "./supabase/config";
-import { isOpen, type LeaderRow, type MatchView, type Player, type Tip } from "./types";
+import { isOpen, tipPoints, type LeaderRow, type MatchView, type Player, type Tip } from "./types";
 
 export async function getCurrentUser() {
   await connection(); // immer pro Anfrage rendern (nutzerabhängig)
@@ -151,4 +151,107 @@ export async function getLeaderboard(): Promise<LeaderRow[]> {
       return { ...r, bonus_points: b, points: r.points + b };
     })
     .sort((a, b) => b.points - a.points || b.exact_hits - a.exact_hits);
+}
+
+/* ---------- Detailansicht eines Tippers ---------- */
+export type TipperGame = {
+  match: MatchView;
+  tip: { score1: number; score2: number } | null;
+  points: number | null;   // null = Spiel noch nicht beendet
+};
+
+export type TipperBonus = {
+  categoryId: string;
+  player_ids: number[];
+  number_value: number | null;
+  points: number | null;   // null = Kategorie noch nicht entschieden
+  status: CategoryStatus;
+};
+
+export type TipperDetail = {
+  user: { id: string; name: string; avatar_url: string | null };
+  isMe: boolean;
+  rank: number | null;
+  total: number;
+  gamePoints: number;
+  bonusPoints: number;
+  exactHits: number;
+  games: TipperGame[];            // nur Spiele, deren Tipps sichtbar sind
+  hiddenGames: number;            // noch offene Spiele (Tipps anderer sind bis zum Tippschluss geheim)
+  bonusVisible: boolean;
+  bonus: TipperBonus[];
+  players: Player[];
+};
+
+/** Reihenfolge: laufende Spiele, dann die zuletzt beendeten, dann kommende */
+function byRelevance(a: TipperGame, b: TipperGame) {
+  const order = (m: MatchView) => (m.status === "live" ? 0 : m.status === "finished" ? 1 : 2);
+  const oa = order(a.match), ob = order(b.match);
+  if (oa !== ob) return oa - ob;
+  const cmp = (a.match.scheduled_at ?? "").localeCompare(b.match.scheduled_at ?? "");
+  return oa === 1 ? -cmp : cmp;
+}
+
+export async function getTipperDetail(userId: string): Promise<TipperDetail | null> {
+  const [me, matches, board, players] = await Promise.all([getCurrentUser(), getMatches(), getLeaderboard(), getPlayers()]);
+  const rankIdx = board.findIndex((r) => r.user_id === userId);
+  const row = board[rankIdx];
+  const isMe = me?.id === userId;
+
+  // Demo-Modus: Beispiel-Tipps = die eigenen Demo-Tipps
+  if (!isSupabaseConfigured) {
+    if (!row) return null;
+    const games = matches.filter((m) => !isOpen(m)).map((m) => ({
+      match: m, tip: m.myTip ? { score1: m.myTip.score1, score2: m.myTip.score2 } : null,
+      points: tipPoints(m),
+    })).sort(byRelevance);
+    return {
+      user: { id: userId, name: row.display_name, avatar_url: row.avatar_url }, isMe, rank: rankIdx + 1,
+      total: row.points, gamePoints: row.points - (row.bonus_points ?? 0), bonusPoints: row.bonus_points ?? 0,
+      exactHits: row.exact_hits, games, hiddenGames: matches.length - games.length,
+      bonusVisible: false, bonus: [], players,
+    };
+  }
+
+  const supabase = await createClient();
+  const [{ data: profile }, { data: tips }, { tips: bonusTips, stats }] = await Promise.all([
+    supabase.from("profiles").select("id, display_name, avatar_url").eq("id", userId).maybeSingle(),
+    supabase.from("tips").select("match_id, score1, score2").eq("user_id", userId),
+    getBonusTipsAndStats(),
+  ]);
+  if (!profile) return null;
+
+  // Spiele: RLS liefert fremde Tipps nur nach Tippschluss – offene Spiele bleiben geheim
+  const tipBy = new Map((tips ?? []).map((t) => [t.match_id, t]));
+  const visible = matches.filter((m) => isMe || !isOpen(m));
+  const games: TipperGame[] = visible
+    .map((m) => {
+      const t = tipBy.get(m.id);
+      const tip = t ? { score1: t.score1, score2: t.score2 } : null;
+      return { match: m, tip, points: tipPoints({ ...m, myTip: t ? { match_id: m.id, ...tip! } : null }) };
+    })
+    .sort(byRelevance);
+
+  // Bonus: Punkte über alle Tipps berechnen (Schätzfragen brauchen den Vergleich), dann nur diesen Tipper zeigen
+  const state = tournamentState(matches);
+  const statuses = Object.fromEntries(BONUS_CATEGORIES.map((c) => [c.id, categoryStatus(c, state, players, stats)]));
+  const points = bonusPoints(bonusTips, statuses).get(userId) ?? {};
+  const lockAt = bonusLockTime(matches);
+  const bonusVisible = isMe || (lockAt !== null && Date.now() >= lockAt);
+  const mine = bonusTips.filter((t) => t.user_id === userId);
+  const bonus: TipperBonus[] = BONUS_CATEGORIES.map((c) => {
+    const t = mine.find((x) => x.category === c.id);
+    return {
+      categoryId: c.id, player_ids: t?.player_ids ?? [], number_value: t?.number_value ?? null,
+      points: statuses[c.id].decided ? points[c.id] ?? 0 : null, status: statuses[c.id],
+    };
+  });
+
+  return {
+    user: { id: profile.id, name: profile.display_name, avatar_url: profile.avatar_url },
+    isMe, rank: row ? rankIdx + 1 : null,
+    total: row?.points ?? 0, bonusPoints: row?.bonus_points ?? 0,
+    gamePoints: (row?.points ?? 0) - (row?.bonus_points ?? 0), exactHits: row?.exact_hits ?? 0,
+    games, hiddenGames: matches.length - visible.length, bonusVisible, bonus, players,
+  };
 }

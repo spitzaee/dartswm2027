@@ -73,7 +73,7 @@ export function currentRound(bracket: Record<RoundId, Slot[]>): RoundId {
   return "f";
 }
 
-/** Sektion 1–8 (je 8 Spiele in Runde 1) – hilft beim Orientieren in der langen Liste */
+/** Zweig 1–8 (je 8 Spiele in Runde 1) – hilft beim Orientieren in der langen Liste */
 export function sectionOf(round: RoundId, pos: number): number {
   const idx = BRACKET_ROUNDS.findIndex((r) => r.id === round);
   const perSection = 8 / 2 ** idx; // R1: 8, R2: 4, R3: 2, AF: 1
