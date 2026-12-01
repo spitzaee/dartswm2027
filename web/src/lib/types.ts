@@ -19,6 +19,7 @@ export type Tip = { match_id: number; score1: number; score2: number };
 
 export type MatchView = {
   id: number;
+  bracket_pos: number;
   round: Round;
   p1: Player | null;
   p2: Player | null;

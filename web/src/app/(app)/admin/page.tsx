@@ -15,7 +15,7 @@ export default async function AdminPage() {
     return (
       <>
         <h2 className="mx-1 mt-1.5 mb-3.5 text-[22px] font-extrabold">🛠️ Admin (Demo)</h2>
-        <AdminPanel players={dp} rounds={[{ id: "r2", name: "2. Runde", sets_to_win: 3 }]}
+        <AdminPanel players={dp} rounds={[{ id: "r1", name: "1. Runde", sets_to_win: 3 }]}
           stats={{ total_180s: null, total_9darters: null, worst_avg_r1: null }}
           matches={dm.map((m, i) => ({ id: m.id, round_id: m.round.id, bracket_pos: i + 1, player1_id: m.p1?.id ?? null,
             player2_id: m.p2?.id ?? null, scheduled_at: m.scheduled_at, status: m.status, score1: m.score1, score2: m.score2 }))} />

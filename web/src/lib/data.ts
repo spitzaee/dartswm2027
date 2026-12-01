@@ -33,7 +33,7 @@ export async function getMatches(): Promise<MatchView[]> {
   const { data: matches, error } = await supabase
     .from("matches")
     .select(
-      "id, scheduled_at, status, score1, score2, round:rounds(id,name,sets_to_win), p1:players!matches_player1_id_fkey(*), p2:players!matches_player2_id_fkey(*)",
+      "id, bracket_pos, scheduled_at, status, score1, score2, round:rounds(id,name,sets_to_win), p1:players!matches_player1_id_fkey(*), p2:players!matches_player2_id_fkey(*)",
     )
     .neq("status", "cancelled")
     .order("scheduled_at", { ascending: true, nullsFirst: false });

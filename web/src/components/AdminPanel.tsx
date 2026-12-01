@@ -37,7 +37,7 @@ export function AdminPanel({ players, rounds, matches, stats }: {
     start(async () => {
       try {
         const r = await fn();
-        setMsg(r.ok ? { ok: true, text: okText } : { ok: false, text: r.error });
+        setMsg(r.ok ? (r.warning ? { ok: false, text: `${okText} – ${r.warning}` } : { ok: true, text: okText }) : { ok: false, text: r.error });
         if (r.ok) router.refresh();
       } catch (e) {
         setMsg({ ok: false, text: (e as Error).message });
