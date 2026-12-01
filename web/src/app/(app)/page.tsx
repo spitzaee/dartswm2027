@@ -14,10 +14,9 @@ export default async function Home() {
     <>
       <h2 className="mx-1 mt-1.5 mb-3 text-[22px] font-extrabold">Servus{user ? `, ${user.name}` : ""}! 🎯</h2>
 
-      <div className="mb-3 grid grid-cols-3 gap-2.5">
+      <div className="mb-3 grid grid-cols-2 gap-2.5">
         <Stat label="Dein Platz" value={me ? `${myIdx + 1}.` : "–"} />
         <Stat label="Punkte" value={me ? String(me.points) : "0"} />
-        <Stat label="Exakte" value={me ? String(me.exact_hits) : "0"} sub={me ? `von ${me.rated_tips}` : undefined} />
       </div>
 
       <NextLock matches={matches} />

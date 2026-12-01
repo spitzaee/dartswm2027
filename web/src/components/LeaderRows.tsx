@@ -17,7 +17,6 @@ export function LeaderRows({ rows, meId }: { rows: LeaderRow[]; meId?: string })
             <UserAvatar name={r.display_name} url={r.avatar_url} />
             <Link href={href} className="min-w-0 flex-1 font-bold">
               <span className="block truncate">{r.display_name}</span>
-              <small className="block text-xs font-medium text-muted">{r.exact_hits} exakte Tipps</small>
             </Link>
             <Link href={`${href}?tab=spiele`} className="flex flex-col items-center rounded-lg px-1.5 py-0.5 hover:bg-card2" title="Punkte aus Spieltipps">
               <span className="text-[10px] font-bold text-muted">S</span>

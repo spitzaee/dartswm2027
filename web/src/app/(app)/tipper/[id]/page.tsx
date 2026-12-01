@@ -25,7 +25,7 @@ export default async function TipperPage({ params, searchParams }: {
         <UserAvatar name={d.user.name} url={d.user.avatar_url} size={64} />
         <div className="min-w-0 flex-1">
           <b className="block truncate text-xl">{d.user.name}{d.isMe ? " (du)" : ""}</b>
-          <span className="text-sm text-muted">{d.rank ? `${d.rank}. Platz` : "–"} · {d.exactHits} exakte Tipps</span>
+          <span className="text-sm text-muted">{d.rank ? `${d.rank}. Platz` : "–"}</span>
         </div>
         <div className="flex items-end gap-3 text-center">
           <div><div className="text-[10px] font-bold text-muted">S</div><b className="tabular-nums">{d.gamePoints}</b></div>
