@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Shown = { src: string; title: string; sub?: string };
+type Shown = { src: string; title: string; sub?: string; credit?: string; creditUrl?: string };
 
 /**
  * Vergrößerte Ansicht für Profilbilder und Spielerfotos.
@@ -17,7 +17,8 @@ export function ImageLightbox() {
       if (!el || el.closest("button, a, label")) return;
       e.preventDefault();
       e.stopPropagation();
-      setShown({ src: el.dataset.zoomSrc!, title: el.dataset.zoomTitle ?? "", sub: el.dataset.zoomSub || undefined });
+      setShown({ src: el.dataset.zoomSrc!, title: el.dataset.zoomTitle ?? "", sub: el.dataset.zoomSub || undefined,
+        credit: el.dataset.zoomCredit || undefined, creditUrl: el.dataset.zoomCreditUrl || undefined });
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -42,6 +43,10 @@ export function ImageLightbox() {
         <b className="text-xl">{shown.title}</b>
         {shown.sub && <div className="text-sm text-muted">{shown.sub}</div>}
       </div>
+      {shown.credit && (
+        <a href={shown.creditUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
+          className="max-w-[90%] text-center text-[11px] text-dim underline">Foto: {shown.credit}</a>
+      )}
       <span className="text-xs text-dim">Tippen zum Schließen</span>
     </div>
   );

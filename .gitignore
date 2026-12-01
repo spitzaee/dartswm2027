@@ -12,3 +12,6 @@ supabase/supabase notes.txt
 # Windows
 Thumbs.db
 desktop.ini
+
+# Rohdaten der Auslosung (per Skript neu ladbar)
+draw/raw/

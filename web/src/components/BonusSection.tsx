@@ -104,7 +104,7 @@ export function BonusSection({ data }: { data: BonusData }) {
                         <>
                           <PlayerAvatar player={p} size={40} />
                           <div className="min-w-0 flex-1">
-                            <b className="block truncate text-sm">{p.name}</b>
+                            <b className="block text-sm leading-tight break-words">{p.name}</b>
                             <small className="text-xs text-muted">{p.country_code} · #{p.world_rank ?? "–"}</small>
                           </div>
                           {correct === true && <span className="text-green">✓</span>}

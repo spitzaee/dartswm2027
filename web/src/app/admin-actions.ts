@@ -33,7 +33,7 @@ export async function setPlayerFemale(id: number, is_female: boolean): Promise<S
   return done((await supabase.from("players").update({ is_female }).eq("id", id)).error);
 }
 
-export async function setStat(key: "total_180s" | "total_9darters", value: number | null): Promise<SaveResult> {
+export async function setStat(key: "total_180s" | "total_9darters" | "worst_avg_r1", value: number | null): Promise<SaveResult> {
   if (value !== null && (!Number.isInteger(value) || value < 0)) return { ok: false, error: "Ungültige Zahl." };
   const supabase = await adminClient();
   return done((await supabase.from("tournament_stats")

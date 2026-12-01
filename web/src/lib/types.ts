@@ -7,6 +7,8 @@ export type Player = {
   photo_url: string | null;
   is_debutant?: boolean;
   is_female?: boolean;
+  photo_credit?: string | null;
+  photo_source?: string | null;
 };
 
 export type Round = { id: string; name: string; sets_to_win: number };

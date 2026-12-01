@@ -22,7 +22,7 @@ const toLocalInput = (iso: string | null) => {
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 
 type Tab = "today" | "results" | "matches" | "players" | "bonus";
-type Stats = { total_180s: number | null; total_9darters: number | null };
+type Stats = { total_180s: number | null; total_9darters: number | null; worst_avg_r1: number | null };
 
 export function AdminPanel({ players, rounds, matches, stats }: {
   players: Player[]; rounds: Round[]; matches: AdminMatch[]; stats: Stats;
@@ -129,6 +129,14 @@ export function AdminPanel({ players, rounds, matches, stats }: {
           </p>
           <StatRow label="💯 Anzahl 180er" value={stats.total_180s} pending={pending}
             onSave={(v) => run(() => setStat("total_180s", v), "180er gespeichert ✓")} />
+          <div className="flex items-center gap-2">
+            <span className="flex-1 font-bold">🐢 Schlechtester Average R1</span>
+            <select className="input !w-48" value={stats.worst_avg_r1 ?? ""} disabled={pending}
+              onChange={(e) => run(() => setStat("worst_avg_r1", e.target.value ? Number(e.target.value) : null), "Gespeichert ✓")}>
+              <option value="">– noch offen –</option>
+              {[...players].sort((a, b) => a.name.localeCompare(b.name)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </div>
           <StatRow label="9️⃣ Anzahl 9-Darter" value={stats.total_9darters} pending={pending}
             onSave={(v) => run(() => setStat("total_9darters", v), "9-Darter gespeichert ✓")} />
         </div>

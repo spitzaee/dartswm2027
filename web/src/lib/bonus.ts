@@ -6,8 +6,8 @@ import type { MatchView, Player } from "./types";
    ===================================================================== */
 
 export type BonusFilter = "all" | "german" | "outsider" | "world" | "debut" | "women";
-export type BonusKind = "champion" | "semis" | "furthest" | "estimate";
-export type StatKey = "total_180s" | "total_9darters";
+export type BonusKind = "champion" | "semis" | "furthest" | "estimate" | "adminpick";
+export type StatKey = "total_180s" | "total_9darters" | "worst_avg_r1";
 
 export type BonusCategory = {
   id: string;
@@ -37,6 +37,8 @@ export const BONUS_CATEGORIES: BonusCategory[] = [
     hint: "Wer von den WM-Neulingen kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
   { id: "women", label: "Beste Frau", emoji: "👩", kind: "furthest", picks: 1, points: 6, filter: "women",
     hint: "Welche Spielerin kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
+  { id: "worstr1", label: "Schlechtester Average in Runde 1", emoji: "🐢", kind: "adminpick", picks: 1, points: 6, filter: "all",
+    stat: "worst_avg_r1", hint: "Wer spielt in der 1. Runde den schlechtesten 3-Dart-Average? 6 Punkte." },
   { id: "s180", label: "Anzahl 180er", emoji: "💯", kind: "estimate", picks: 0, points: 6, exactPoints: 12, filter: "all",
     stat: "total_180s", hint: "Wie viele 180er fallen im ganzen Turnier? Exakt: 12 Punkte, sonst der Nächste: 6 Punkte." },
   { id: "nine", label: "Anzahl 9-Darter", emoji: "9️⃣", kind: "estimate", picks: 0, points: 2, exactPoints: 2, filter: "all",
@@ -127,6 +129,10 @@ export function categoryStatus(
       return state.champion ? { decided: true, correct: [state.champion], actual: null } : none;
     case "semis":
       return state.qfWinners ? { decided: true, correct: state.qfWinners, actual: null } : none;
+    case "adminpick": {
+      const id = cat.stat ? stats[cat.stat] ?? null : null;
+      return id !== null ? { decided: true, correct: [id], actual: null } : none;
+    }
     case "estimate": {
       const actual = cat.stat ? stats[cat.stat] ?? null : null;
       return { decided: state.champion !== null && actual !== null, correct: [], actual };

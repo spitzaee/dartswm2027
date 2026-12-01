@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { saveTip } from "@/app/actions";
+import { lastName } from "@/lib/names";
 import { isOpen, lockTime, tipPoints, type MatchView, type Player } from "@/lib/types";
 import { PlayerAvatar } from "./Avatar";
 import { formatCountdown, formatTime, useNow } from "./useNow";
@@ -109,8 +110,8 @@ export function MatchCard({ match }: { match: MatchView }) {
                 <i style={{ width: `${match.dist[1]}%`, background: "var(--blue)" }} />
               </div>
               <div className="mt-1.5 flex justify-between text-xs text-muted">
-                <span>{match.dist[0]}% tippen {match.p1.name.split(" ").pop()}</span>
-                <span>{match.dist[1]}% {match.p2.name.split(" ").pop()}</span>
+                <span>{match.dist[0]}% tippen {lastName(match.p1.name)}</span>
+                <span>{match.dist[1]}% {lastName(match.p2.name)}</span>
               </div>
             </div>
           )}

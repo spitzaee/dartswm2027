@@ -1,3 +1,4 @@
+import { initials } from "@/lib/names";
 import type { Player } from "@/lib/types";
 
 const GRADIENTS = [
@@ -13,7 +14,6 @@ function gradientFor(key: string) {
   return `linear-gradient(135deg, ${a}, ${b})`;
 }
 
-const initials = (n: string) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
 /** Rundes Avatar für Mitspieler */
 export function UserAvatar({ name, url, size = 36 }: { name: string; url?: string | null; size?: number }) {
@@ -33,7 +33,9 @@ export function PlayerAvatar({ player, size = 56 }: { player: Player | null; siz
       style={{ width: size, height: size, fontSize: size * 0.34, background: gradientFor(player.name) }}
       data-zoom-src={player.photo_url ?? undefined}
       data-zoom-title={player.photo_url ? player.name : undefined}
-      data-zoom-sub={player.photo_url ? [player.nickname, player.country_code, player.world_rank ? `#${player.world_rank}` : null].filter(Boolean).join(" · ") : undefined}>
+      data-zoom-sub={player.photo_url ? [player.nickname, player.country_code, player.world_rank ? `#${player.world_rank}` : null].filter(Boolean).join(" · ") : undefined}
+      data-zoom-credit={player.photo_credit ?? undefined}
+      data-zoom-credit-url={player.photo_source ?? undefined}>
       {player.photo_url ? <img src={player.photo_url} alt={player.name} /> : initials(player.name)}
       {player.country_code && size >= 40 && <span className="cc">{player.country_code}</span>}
     </div>
