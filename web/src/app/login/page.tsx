@@ -1,5 +1,7 @@
 "use client";
+import { Mail } from "lucide-react";
 import { useState } from "react";
+import { LogoMark } from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -49,39 +51,39 @@ export default function LoginPage() {
   return (
     <div className="shell flex flex-col justify-center px-6">
       <div className="mb-8 flex flex-col items-center gap-3 text-center">
-        <img src="/icon.svg" alt="" width={84} height={84} className="rounded-3xl" />
-        <h1 className="text-3xl font-extrabold">DartsWM<span className="text-green">2027</span></h1>
-        <p className="text-muted">Passau – Wien – Tirol</p>
+        <span className="text-accent"><LogoMark size={56} /></span>
+        <h1 className="text-[28px] leading-tight font-medium">DartsWM <span className="text-muted">2027</span></h1>
+        <p className="text-text-2">Passau – Wien – Tirol</p>
       </div>
 
       {step === "email" ? (
         <form onSubmit={requestCode} className="card flex flex-col gap-3">
-          <label className="text-sm font-bold text-muted" htmlFor="email">E-Mail-Adresse</label>
+          <label className="text-[13px] text-text-2" htmlFor="email">E-Mail-Adresse</label>
           <input id="email" type="email" required autoComplete="email" className="input" placeholder="du@beispiel.at"
             value={email} onChange={(e) => setEmail(e.target.value)} />
           <button className="btn" disabled={busy}>{busy ? "Sende…" : "Login-Code schicken"}</button>
-          {error && <p className="text-sm text-red">{error}</p>}
-          <p className="text-center text-xs text-dim">Kein Passwort nötig – du bekommst einen Code per E-Mail.</p>
+          {error && <p className="text-sm text-neg">{error}</p>}
+          <p className="meta text-center">Kein Passwort nötig – du bekommst einen Code per E-Mail</p>
         </form>
       ) : (
         <form onSubmit={verifyCode} className="card flex flex-col gap-3">
           <div className="text-center">
-            <div className="mb-1 text-3xl">📬</div>
-            <b>Check dein Postfach!</b>
-            <p className="mt-1 text-sm text-muted">Wir haben dir einen Code an <b className="text-white">{email}</b> geschickt.</p>
+            <Mail size={24} strokeWidth={1.5} className="mx-auto mb-2 text-accent" aria-hidden="true" />
+            <span className="font-medium">Check dein Postfach!</span>
+            <p className="mt-1 text-sm text-text-2">Wir haben dir einen Code an <span className="text-text">{email}</span> geschickt</p>
           </div>
-          <label className="text-sm font-bold text-muted" htmlFor="code">Code aus der E-Mail</label>
+          <label className="text-[13px] text-text-2" htmlFor="code">Code aus der E-Mail</label>
           <input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={10} autoFocus
-            className="input text-center text-2xl font-extrabold tracking-[0.4em] tabular-nums" placeholder="••••••"
+            className="input num !h-12 text-center text-2xl tracking-[0.3em]" placeholder="······"
             value={code} onChange={(e) => setCode(e.target.value)} />
           <button className="btn" disabled={busy}>{busy ? "Prüfe…" : "Einloggen"}</button>
-          {error && <p className="text-sm text-red">{error}</p>}
-          <p className="text-center text-xs text-dim">Alternativ kannst du auch auf den Link in der Mail tippen.</p>
+          {error && <p className="text-sm text-neg">{error}</p>}
+          <p className="meta text-center">Alternativ kannst du auch auf den Link in der Mail tippen</p>
           <div className="flex justify-between text-xs">
-            <button type="button" className="text-muted underline" onClick={() => { setStep("email"); setCode(""); setError(""); }}>
+            <button type="button" className="text-text-2 hover:text-text" onClick={() => { setStep("email"); setCode(""); setError(""); }}>
               Andere E-Mail
             </button>
-            <button type="button" className="text-muted underline" disabled={busy}
+            <button type="button" className="text-text-2 hover:text-text" disabled={busy}
               onClick={(e) => requestCode(e as unknown as React.FormEvent)}>
               Code nochmal senden
             </button>

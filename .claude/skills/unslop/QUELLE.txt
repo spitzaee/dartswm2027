@@ -1,0 +1,3 @@
+Quelle: https://github.com/heydamir/unslop (Commit 620163e)
+Autor: Damir Sokolovsky (@heydamir), Lizenz CC BY 4.0 – siehe LICENSE.
+Die Skripte (snapshot/story) sind optional und brauchen Playwright; sie werden nur auf Anfrage genutzt.

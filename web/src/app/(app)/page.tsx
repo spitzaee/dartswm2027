@@ -11,35 +11,39 @@ export default async function Home() {
   const live = matches.filter((m) => m.status === "live");
 
   return (
-    <>
-      <h2 className="mx-1 mt-1.5 mb-3 text-[22px] font-extrabold">Servus{user ? `, ${user.name}` : ""}! 🎯</h2>
+    <div className="min-[900px]:grid min-[900px]:grid-cols-[1fr_380px] min-[900px]:gap-8">
+      <div>
+        <h1 className="page-title">Servus{user ? `, ${user.name}` : ""}!</h1>
 
-      <div className="mb-3 grid grid-cols-2 gap-2.5">
-        <Stat label="Dein Platz" value={me ? `${myIdx + 1}.` : "–"} />
-        <Stat label="Punkte" value={me ? String(me.points) : "0"} />
+        <div className="mb-3 grid grid-cols-2 gap-3">
+          <Stat label="Dein Platz" value={me ? `${myIdx + 1}.` : "–"} sub={board.length ? `von ${board.length}` : undefined} />
+          <Stat label="Punkte" value={me ? String(me.points) : "0"} sub={me?.bonus_points ? `davon ${me.bonus_points} Bonus` : undefined} />
+        </div>
+
+        <NextLock matches={matches} />
+
+        {live.length > 0 && (
+          <>
+            <div className="section-title">Live <Link href="/tippen">Alle Spiele</Link></div>
+            {live.map((m) => <MatchCard key={m.id} match={m} />)}
+          </>
+        )}
       </div>
 
-      <NextLock matches={matches} />
-
-      {live.length > 0 && (
-        <>
-          <div className="section-title">Live <Link href="/tippen" className="text-[13px] normal-case tracking-normal text-green">Alle Spiele</Link></div>
-          {live.map((m) => <MatchCard key={m.id} match={m} />)}
-        </>
-      )}
-
-      <div className="section-title">Tabelle <Link href="/tabelle" className="text-[13px] normal-case tracking-normal text-green">Komplett</Link></div>
-      <LeaderRows rows={board.slice(0, 4)} meId={user?.id} />
-    </>
+      <div>
+        <div className="section-title min-[900px]:!mt-2">Tabelle <Link href="/tabelle">Komplett</Link></div>
+        <LeaderRows rows={board.slice(0, 5)} meId={user?.id} />
+      </div>
+    </div>
   );
 }
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="card !p-3">
-      <span className="text-xs text-muted">{label}</span>
-      <b className="mt-0.5 block text-2xl font-extrabold">{value}</b>
-      {sub && <span className="text-xs text-muted">{sub}</span>}
+    <div className="card !p-4">
+      <div className="text-[13px] text-text-2">{label}</div>
+      <div className="num mt-1 text-[28px] leading-none font-medium">{value}</div>
+      {sub && <div className="meta mt-2">{sub}</div>}
     </div>
   );
 }

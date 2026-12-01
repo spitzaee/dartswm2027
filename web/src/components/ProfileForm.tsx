@@ -1,4 +1,5 @@
 "use client";
+import { Camera, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { signOut } from "@/app/actions";
@@ -28,7 +29,7 @@ export function ProfileForm({ userId, name, avatarUrl }: { userId: string; name:
     setBusy(false);
     if (e2) return setMsg({ ok: false, text: e2.message });
     setAvatar(url);
-    setMsg({ ok: true, text: "Profilbild gespeichert ✓" });
+    setMsg({ ok: true, text: "Profilbild gespeichert" });
     router.refresh();
   }
 
@@ -41,7 +42,7 @@ export function ProfileForm({ userId, name, avatarUrl }: { userId: string; name:
     const { error } = await createClient().from("profiles").update({ display_name: n }).eq("id", userId);
     setBusy(false);
     if (error) return setMsg({ ok: false, text: error.message });
-    setMsg({ ok: true, text: "Name gespeichert ✓" });
+    setMsg({ ok: true, text: "Name gespeichert" });
     router.refresh();
   }
 
@@ -50,26 +51,26 @@ export function ProfileForm({ userId, name, avatarUrl }: { userId: string; name:
       <div className="flex items-center gap-4">
         <button type="button" onClick={() => fileRef.current?.click()} className="relative" aria-label="Profilbild ändern">
           <UserAvatar name={displayName || "?"} url={avatar} size={84} />
-          <span className="absolute -right-1 -bottom-1 grid h-7 w-7 place-items-center rounded-full border border-line bg-card2 text-sm">📷</span>
+          <span className="absolute -right-1 -bottom-1 grid h-7 w-7 place-items-center rounded-full border border-line bg-raised text-text-2"><Camera size={14} strokeWidth={1.5} aria-hidden="true" /></span>
         </button>
-        <div className="text-sm text-muted">Tippe auf das Bild, um ein Profilbild hochzuladen (JPG, PNG, WebP · max. 5 MB).</div>
+        <div className="text-sm text-text-2">Tippe auf das Bild, um ein Profilbild hochzuladen<span className="meta block">JPG, PNG oder WebP, höchstens 5 MB</span></div>
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden
           onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0])} />
       </div>
 
       <form onSubmit={saveName} className="flex flex-col gap-2">
-        <label htmlFor="name" className="text-sm font-bold text-muted">Anzeigename</label>
+        <label htmlFor="name" className="text-[13px] text-text-2">Anzeigename</label>
         <div className="flex gap-2">
           <input id="name" className="input" value={displayName} maxLength={20} onChange={(e) => setDisplayName(e.target.value)} />
           <button className="btn" disabled={busy}>Speichern</button>
         </div>
       </form>
 
-      {msg && <p className={`text-sm font-bold ${msg.ok ? "text-green" : "text-red"}`}>{msg.text}</p>}
+      {msg && <p className={`text-sm ${msg.ok ? "text-pos" : "text-neg"}`}>{msg.text}</p>}
 
-      <button type="button" className="mt-1 self-start text-sm text-muted underline"
+      <button type="button" className="mt-1 inline-flex items-center gap-2 self-start text-sm text-text-2 hover:text-text"
         onClick={async () => { await signOut(); router.push("/login"); }}>
-        Abmelden
+        <LogOut size={16} strokeWidth={1.5} aria-hidden="true" /> Abmelden
       </button>
     </div>
   );

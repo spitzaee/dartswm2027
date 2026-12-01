@@ -1,3 +1,4 @@
+import { ChevronRight, Wrench } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/ProfileForm";
@@ -8,14 +9,16 @@ export default async function ProfilPage() {
   if (!user) redirect("/login");
 
   return (
-    <>
-      <h2 className="mx-1 mt-1.5 mb-3.5 text-[22px] font-extrabold">Dein Profil</h2>
+    <div className="mx-auto max-w-[560px]">
+      <h1 className="page-title">Dein Profil</h1>
       <ProfileForm userId={user.id} name={user.name} avatarUrl={user.avatar_url} />
       {user.isAdmin && (
-        <Link href="/admin" className="card mt-3 flex items-center justify-between font-bold">
-          <span>🛠️ Admin-Bereich</span><span className="text-muted">Spieler, Spiele & Ergebnisse →</span>
+        <Link href="/admin" className="card mt-3 flex items-center gap-3 transition-colors hover:border-line-strong">
+          <Wrench size={18} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
+          <span className="flex-1"><span className="block font-medium">Admin-Bereich</span><span className="meta">Spieler, Spiele und Ergebnisse</span></span>
+          <ChevronRight size={16} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
         </Link>
       )}
-    </>
+    </div>
   );
 }

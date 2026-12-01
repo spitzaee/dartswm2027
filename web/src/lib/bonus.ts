@@ -12,7 +12,6 @@ export type StatKey = "total_180s" | "total_9darters" | "worst_avg_r1";
 export type BonusCategory = {
   id: string;
   label: string;
-  emoji: string;
   hint: string;
   kind: BonusKind;
   picks: number;          // Anzahl auswählbarer Spieler (0 bei Schätzungen)
@@ -23,25 +22,25 @@ export type BonusCategory = {
 };
 
 export const BONUS_CATEGORIES: BonusCategory[] = [
-  { id: "champion", label: "Weltmeister", emoji: "🏆", kind: "champion", picks: 1, points: 10, filter: "all",
+  { id: "champion", label: "Weltmeister", kind: "champion", picks: 1, points: 10, filter: "all",
     hint: "10 Punkte, wenn dein Spieler Weltmeister wird." },
-  { id: "semis", label: "Halbfinalisten", emoji: "🎯", kind: "semis", picks: 4, points: 6, filter: "all",
+  { id: "semis", label: "Halbfinalisten", kind: "semis", picks: 4, points: 6, filter: "all",
     hint: "6 Punkte für jeden Spieler, der ins Halbfinale kommt (max. 24)." },
-  { id: "german", label: "Bester Deutschsprachiger", emoji: "🏔️", kind: "furthest", picks: 1, points: 6, filter: "german",
+  { id: "german", label: "Bester Deutschsprachiger", kind: "furthest", picks: 1, points: 6, filter: "german",
     hint: "Österreich, Deutschland, Schweiz: Wer kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
-  { id: "outsider", label: "Bester außerhalb der Top 32", emoji: "🚀", kind: "furthest", picks: 1, points: 6, filter: "outsider",
+  { id: "outsider", label: "Bester außerhalb der Top 32", kind: "furthest", picks: 1, points: 6, filter: "outsider",
     hint: "Wer außerhalb der Top 32 der PDC-Weltrangliste kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
-  { id: "world", label: "Bester außerhalb Europas", emoji: "🌏", kind: "furthest", picks: 1, points: 6, filter: "world",
+  { id: "world", label: "Bester außerhalb Europas", kind: "furthest", picks: 1, points: 6, filter: "world",
     hint: "Wer von außerhalb Europas kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
-  { id: "debut", label: "Bester WM-Debütant", emoji: "✨", kind: "furthest", picks: 1, points: 6, filter: "debut",
+  { id: "debut", label: "Bester WM-Debütant", kind: "furthest", picks: 1, points: 6, filter: "debut",
     hint: "Wer von den WM-Neulingen kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
-  { id: "women", label: "Beste Frau", emoji: "👩", kind: "furthest", picks: 1, points: 6, filter: "women",
+  { id: "women", label: "Beste Frau", kind: "furthest", picks: 1, points: 6, filter: "women",
     hint: "Welche Spielerin kommt am weitesten? Bei Gleichstand zählen alle. 6 Punkte." },
-  { id: "worstr1", label: "Schlechtester Average in Runde 1", emoji: "🐢", kind: "adminpick", picks: 1, points: 6, filter: "all",
+  { id: "worstr1", label: "Schlechtester Average in Runde 1", kind: "adminpick", picks: 1, points: 6, filter: "all",
     stat: "worst_avg_r1", hint: "Wer spielt in der 1. Runde den schlechtesten 3-Dart-Average? 6 Punkte." },
-  { id: "s180", label: "Anzahl 180er", emoji: "💯", kind: "estimate", picks: 0, points: 6, exactPoints: 12, filter: "all",
+  { id: "s180", label: "Anzahl 180er", kind: "estimate", picks: 0, points: 6, exactPoints: 12, filter: "all",
     stat: "total_180s", hint: "Wie viele 180er fallen im ganzen Turnier? Exakt: 12 Punkte, sonst der Nächste: 6 Punkte." },
-  { id: "nine", label: "Anzahl 9-Darter", emoji: "9️⃣", kind: "estimate", picks: 0, points: 2, exactPoints: 2, filter: "all",
+  { id: "nine", label: "Anzahl 9-Darter", kind: "estimate", picks: 0, points: 2, exactPoints: 2, filter: "all",
     stat: "total_9darters", hint: "Wie viele 9-Darter gibt es im Turnier? Wer am nächsten dran ist: 2 Punkte." },
 ];
 

@@ -23,15 +23,17 @@ export default async function TippenPage() {
   const games = (
     <>
       {matches.length === 0 && (
-        <div className="card text-center text-muted">Noch keine Spiele angesetzt – die Auslosung folgt.</div>
+        <div className="card text-center text-text-2">Noch keine Spiele angesetzt</div>
       )}
       {[...groups].map(([day, list]) => (
         <section key={day}>
           <div className="section-title">{day}</div>
-          {list.map((m) => <MatchCard key={m.id} match={m} />)}
+          <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-x-4">
+            {list.map((m) => <MatchCard key={m.id} match={m} />)}
+          </div>
         </section>
       ))}
-      <p className="mt-6 text-center text-xs text-dim">
+      <p className="meta mt-6 text-center">
         Tippschluss: jeweils 30 min vor angesetzter Startzeit · 4 Pkt exakt · 2 Pkt richtiger Sieger
       </p>
     </>
@@ -39,7 +41,7 @@ export default async function TippenPage() {
 
   return (
     <>
-      <h2 className="mx-1 mt-1.5 mb-3.5 text-[22px] font-extrabold">Tippen</h2>
+      <h1 className="page-title">Tippen</h1>
       <TippenTabs games={games} bonus={<BonusSection data={bonus} />} openBonus={bonusOpen} />
     </>
   );

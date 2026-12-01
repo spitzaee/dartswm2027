@@ -1,4 +1,5 @@
 "use client";
+import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { Player } from "@/lib/types";
 import { PlayerAvatar } from "./Avatar";
@@ -28,16 +29,16 @@ export function PlayerPicker({ title, players, selectedId, takenIds, onPick, onC
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="flex max-h-[85dvh] w-full max-w-[480px] flex-col rounded-t-3xl border border-line bg-[#0f1218] pb-[env(safe-area-inset-bottom)]"
+      <div className="flex max-h-[85dvh] w-full max-w-[480px] flex-col rounded-t-[20px] border border-line bg-deep pb-[env(safe-area-inset-bottom)]"
         onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
         <div className="mx-auto mt-2.5 mb-3 h-[5px] w-11 rounded-full bg-line" />
         <div className="flex items-center justify-between px-5">
           <b className="text-lg">{title}</b>
-          <button onClick={onClose} className="text-2xl leading-none text-muted" aria-label="Schließen">×</button>
+          <button onClick={onClose} className="text-muted hover:text-text" aria-label="Schließen"><X size={20} strokeWidth={1.5} /></button>
         </div>
         {players.length > 8 && (
           <div className="px-5 pt-3">
-            <input className="input" placeholder="🔍 Spieler suchen…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input" placeholder="Spieler suchen" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         )}
         <div className="mt-3 flex-1 overflow-y-auto px-3 pb-4">
@@ -47,15 +48,15 @@ export function PlayerPicker({ title, players, selectedId, takenIds, onPick, onC
             const sel = p.id === selectedId;
             return (
               <button key={p.id} disabled={taken} onClick={() => onPick(p)}
-                className={`mb-1 flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${sel ? "bg-green/15 ring-1 ring-green" : "hover:bg-card"} ${taken ? "opacity-35" : ""}`}>
+                className={`mb-1 flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left transition-colors ${sel ? "bg-raised ring-1 ring-accent" : "hover:bg-card"} ${taken ? "opacity-35" : ""}`}>
                 <PlayerAvatar player={p} size={44} />
                 <div className="flex-1">
                   <b className="text-[15px]">{p.name}</b>
                   <small className="block text-xs text-muted">
-                    {p.country_code} · #{p.world_rank ?? "–"}{p.nickname ? ` · ${p.nickname}` : ""}{p.is_debutant ? " · ✨ Debütant" : ""}{p.is_female ? " · ♀" : ""}
+                    {p.country_code} · #{p.world_rank ?? "–"}{p.nickname ? ` · ${p.nickname}` : ""}{p.is_debutant ? " · Debütant" : ""}{p.is_female ? " · Spielerin" : ""}
                   </small>
                 </div>
-                {sel && <span className="font-bold text-green">✓</span>}
+                {sel && <span className="text-accent">gewählt</span>}
                 {taken && <span className="text-xs text-muted">schon gewählt</span>}
               </button>
             );
@@ -63,7 +64,7 @@ export function PlayerPicker({ title, players, selectedId, takenIds, onPick, onC
         </div>
         {selectedId !== null && (
           <div className="border-t border-line px-5 py-3">
-            <button onClick={onClear} className="w-full rounded-xl bg-card2 py-2.5 text-sm font-bold text-red">Auswahl entfernen</button>
+            <button onClick={onClear} className="w-full rounded-xl bg-raised py-2.5 text-sm font-medium text-neg">Auswahl entfernen</button>
           </div>
         )}
       </div>

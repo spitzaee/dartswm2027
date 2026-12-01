@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Das Darts-WM-Tippspiel für die Kollegenrunde",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0c10",
-    theme_color: "#0a0c10",
+    background_color: "#141415",
+    theme_color: "#141415",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

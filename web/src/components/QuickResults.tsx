@@ -14,7 +14,7 @@ export function QuickResults({ matches, rounds, byId, pending, onSave }: {
   onSave: (id: number, u: Update) => void;
 }) {
   const now = useNow();
-  if (now === null) return <div className="h-40 animate-pulse rounded-2xl bg-card" />;
+  if (now === null) return <div className="h-40 rounded-[14px] bg-card" />;
 
   const today = viennaDay(now);
   const relevant = matches
@@ -32,7 +32,7 @@ export function QuickResults({ matches, rounds, byId, pending, onSave }: {
   const done = relevant.filter((m) => m.status === "finished");
 
   if (!relevant.length) {
-    return <div className="card text-center text-sm text-muted">Heute keine Spiele angesetzt. 🎯</div>;
+    return <div className="card text-center text-sm text-muted">Heute keine Spiele angesetzt</div>;
   }
 
   const card = (m: AdminMatch) => {
@@ -50,10 +50,10 @@ export function QuickResults({ matches, rounds, byId, pending, onSave }: {
       <div key={m.id} className={`card mb-3 ${m.status === "finished" ? "opacity-80" : ""}`}>
         <div className="mb-2.5 flex items-center justify-between text-xs text-muted">
           <span>{round?.name} · {m.scheduled_at ? `${formatTime(m.scheduled_at)} Uhr` : "ohne Zeit"}</span>
-          {m.status === "finished" ? <span className="pill ok">✓ {m.score1}:{m.score2}</span>
-            : m.status === "live" ? <span className="pill live dot">LIVE</span>
-            : overdue ? <span className="pill lock">Ergebnis fehlt</span>
-            : <span className="pill">angesetzt</span>}
+          {m.status === "finished" ? <span className="status num">{m.score1}:{m.score2}</span>
+            : m.status === "live" ? <span className="status live">LIVE</span>
+            : overdue ? <span className="status warn">Ergebnis fehlt</span>
+            : <span className="status">angesetzt</span>}
         </div>
 
         <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center text-sm">
@@ -74,13 +74,13 @@ export function QuickResults({ matches, rounds, byId, pending, onSave }: {
 
         <div className="mt-2.5 flex justify-between text-xs">
           {m.status === "scheduled" ? (
-            <button className="font-bold text-red" disabled={pending}
-              onClick={() => onSave(m.id, { status: "live", score1: 0, score2: 0, scheduled_at: m.scheduled_at })}>● Als LIVE markieren</button>
+            <button className="font-medium text-neg" disabled={pending}
+              onClick={() => onSave(m.id, { status: "live", score1: 0, score2: 0, scheduled_at: m.scheduled_at })}>Als live markieren</button>
           ) : <span />}
           {m.status !== "scheduled" && (
             <button className="text-muted underline" disabled={pending}
               onClick={() => confirm("Ergebnis zurücksetzen? Punkte werden wieder entfernt.") &&
-                onSave(m.id, { status: "scheduled", score1: null, score2: null, scheduled_at: m.scheduled_at })}>↺ Zurücksetzen</button>
+                onSave(m.id, { status: "scheduled", score1: null, score2: null, scheduled_at: m.scheduled_at })}>Zurücksetzen</button>
           )}
         </div>
       </div>

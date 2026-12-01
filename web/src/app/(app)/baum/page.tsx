@@ -10,12 +10,11 @@ export default async function BaumPage() {
   const empty = matches.length === 0;
   return (
     <>
-      <h2 className="mx-1 mt-1.5 mb-3.5 text-[22px] font-extrabold">Turnierbaum</h2>
+      <h1 className="page-title">Turnierbaum</h1>
       {empty ? (
         <div className="card text-center">
-          <div className="mb-2 text-4xl">🎯</div>
-          <b>Noch keine Spiele angelegt</b>
-          <p className="mt-1 text-sm text-muted">Sobald die Auslosung importiert ist, erscheint hier der komplette Baum.</p>
+          <span className="font-medium">Noch keine Spiele angelegt</span>
+          <p className="meta mt-1">Nach dem Import der Auslosung erscheint hier der komplette Baum</p>
         </div>
       ) : (
         <BracketView
