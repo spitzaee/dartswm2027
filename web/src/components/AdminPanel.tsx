@@ -1,8 +1,8 @@
 "use client";
-import { Camera, Pencil, Trash2 } from "lucide-react";
+import { Camera, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { addMatch, addPlayer, deleteMatch, deletePlayer, deleteTipper, updatePlayer, type AdminUser, setPlayerDebutant, setPlayerFemale, setStat, updateMatch } from "@/app/admin-actions";
+import { addMatch, addPlayer, deleteMatch, fetchResults, deletePlayer, deleteTipper, updatePlayer, type AdminUser, setPlayerDebutant, setPlayerFemale, setStat, updateMatch } from "@/app/admin-actions";
 import type { SaveResult } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MatchStatus, Player, Round } from "@/lib/types";
@@ -40,7 +40,8 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
     start(async () => {
       try {
         const r = await fn();
-        setMsg(r.ok ? (r.warning ? { ok: false, text: `${okText} – ${r.warning}` } : { ok: true, text: okText }) : { ok: false, text: r.error });
+        const text = r.ok ? (r.message ?? okText) : "";
+        setMsg(r.ok ? (r.warning ? { ok: false, text: `${text} – ${r.warning}` } : { ok: true, text }) : { ok: false, text: r.error });
         if (r.ok) router.refresh();
       } catch (e) {
         setMsg({ ok: false, text: (e as Error).message });
@@ -58,6 +59,18 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
 
       {msg && <p className={`mb-3 text-sm font-medium ${msg.ok ? "text-pos" : "text-neg"}`}>{msg.text}</p>}
 
+      {tab === "today" && (
+        <div className="card mb-4 flex flex-wrap items-center gap-3 p-4">
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">Ergebnisse automatisch</p>
+            <p className="meta">Läuft während der Sessions alle 10 Minuten. Von Hand eingetragene Ergebnisse werden nie überschrieben.</p>
+          </div>
+          <button className="btn-2 flex items-center gap-2" disabled={pending}
+            onClick={() => run(fetchResults, "Ergebnisse geholt")}>
+            <RefreshCw size={16} className={pending ? "animate-spin" : ""} /> Jetzt holen
+          </button>
+        </div>
+      )}
       {tab === "today" && (
         <QuickResults matches={matches} rounds={rounds} byId={byId} pending={pending}
           onSave={(id, u) => run(() => updateMatch(id, u), u.status === "finished" ? `Ergebnis ${u.score1}:${u.score2} gespeichert` : "Spiel aktualisiert")} />

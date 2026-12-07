@@ -5,7 +5,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { BONUS_CATEGORIES, isEligible } from "@/lib/bonus";
 import type { Player } from "@/lib/types";
 
-export type SaveResult = { ok: true; warning?: string } | { ok: false; error: string };
+export type SaveResult = { ok: true; warning?: string; message?: string } | { ok: false; error: string };
 
 export async function saveTip(matchId: number, score1: number, score2: number): Promise<SaveResult> {
   if (!isSupabaseConfigured) return { ok: true }; // Demo-Modus

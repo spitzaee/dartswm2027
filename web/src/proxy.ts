@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+// /api/sync-results prüft selbst ein Geheimnis (Aufruf durch die Supabase-Zeitsteuerung)
+const PUBLIC_PATHS = ["/login", "/auth", "/api/sync-results"];
 
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured) return NextResponse.next();

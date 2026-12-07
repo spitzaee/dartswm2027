@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { MatchStatus } from "@/lib/types";
 import type { SaveResult } from "./actions";
+import { advanceWinner } from "@/lib/advance";
+import { describeReport, syncResults } from "@/lib/results-sync";
 
 async function adminClient() {
   if (!isSupabaseConfigured) throw new Error("Im Demo-Modus nicht verfügbar.");
@@ -82,45 +84,26 @@ export async function updateMatch(
     const valid = w !== undefined && ((a === w && b >= 0 && b < w) || (b === w && a >= 0 && a < w));
     if (!valid) return { ok: false, error: `Ungültiges Endergebnis – einer muss ${w} Sets haben.` };
   }
-  const { error } = await supabase.from("matches").update({ ...u, updated_at: new Date().toISOString() }).eq("id", id);
-  if (error) return { ok: false, error: error.message };
+  // Von Hand gesetzt → der automatische Abruf lässt das Spiel in Ruhe.
+  // Komplett zurückgesetzt (geplant, ohne Ergebnis) → wieder frei für den Abruf.
+  const untouched = u.status === "scheduled" && u.score1 === null && u.score2 === null;
+  const { error } = await supabase.from("matches").update({
+    ...u, result_source: untouched ? null : "manual", updated_at: new Date().toISOString(),
+  }).eq("id", id);
+  if (error) return { ok: false, error: /result_source/.test(error.message)
+    ? "Spalte fehlt – bitte supabase/09_auto_results.sql ausführen." : error.message };
   const warning = await advanceWinner(supabase, id);
   revalidatePath("/", "layout");
   return warning ? { ok: true, warning } : { ok: true };
 }
 
-/* ---------- Sieger rückt automatisch in die nächste Runde ---------- */
-const NEXT_ROUND: Record<string, string> = { r1: "r2", r2: "r3", r3: "r4", r4: "qf", qf: "sf", sf: "f" };
-
-/**
- * Trägt den Sieger in das Folgespiel ein (Position = aufgerundet halbe Position,
- * ungerade Position → Spieler 1, gerade → Spieler 2) und legt das Folgespiel bei Bedarf an.
- * Wird ein Ergebnis zurückgesetzt, wird der Platz im Folgespiel wieder frei.
- */
-async function advanceWinner(supabase: Awaited<ReturnType<typeof createClient>>, id: number): Promise<string | null> {
-  const { data: m } = await supabase.from("matches")
-    .select("round_id, bracket_pos, status, score1, score2, player1_id, player2_id").eq("id", id).single();
-  if (!m) return null;
-  const next = NEXT_ROUND[m.round_id];
-  if (!next) return null;
-
-  const pos = Math.ceil(m.bracket_pos / 2);
-  const slot = m.bracket_pos % 2 === 1 ? "player1_id" : "player2_id";
-  const winner = m.status === "finished" && m.score1 !== null && m.score2 !== null
-    ? (m.score1 > m.score2 ? m.player1_id : m.player2_id) : null;
-
-  const { data: nm } = await supabase.from("matches")
-    .select("id, status, player1_id, player2_id").eq("round_id", next).eq("bracket_pos", pos).maybeSingle();
-
-  if (!nm) {
-    if (!winner) return null;
-    const { error } = await supabase.from("matches").insert({ round_id: next, bracket_pos: pos, [slot]: winner });
-    return error ? `Folgespiel konnte nicht angelegt werden: ${error.message}` : null;
-  }
-  if (nm[slot] === winner) return null;
-  if (nm.status !== "scheduled") return "Achtung: Das Folgespiel läuft schon oder ist beendet – Spieler dort bitte prüfen.";
-  const { error } = await supabase.from("matches").update({ [slot]: winner }).eq("id", nm.id);
-  return error ? `Folgespiel konnte nicht aktualisiert werden: ${error.message}` : null;
+/** Admin-Knopf „Ergebnisse holen“ */
+export async function fetchResults(): Promise<SaveResult> {
+  const supabase = await adminClient();
+  const r = await syncResults(supabase, 72);
+  if (!r.ok) return { ok: false, error: describeReport(r).message };
+  if (r.updated.length) revalidatePath("/", "layout");
+  return { ok: true, ...describeReport(r) };
 }
 
 export async function deleteMatch(id: number): Promise<SaveResult> {

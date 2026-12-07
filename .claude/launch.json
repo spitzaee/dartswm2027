@@ -4,14 +4,48 @@
     {
       "name": "web",
       "runtimeExecutable": "D:/node.js/npm.cmd",
-      "runtimeArgs": ["--prefix", "D:/DartsWM-Tippspiel/web", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "D:/DartsWM-Tippspiel/web",
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "brag-demo",
+      "runtimeExecutable": "D:/node.js/npm.cmd",
+      "runtimeArgs": [
+        "--prefix",
+        "D:/DartsWM-Tippspiel/brag-output/work/app",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3100"
+      ],
+      "port": 3100
     },
     {
       "name": "mockup",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5510", "--directory", "D:/DartsWM-Tippspiel/mockup"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5510",
+        "--directory",
+        "D:/DartsWM-Tippspiel/mockup"
+      ],
       "port": 5510
+    },
+    {
+      "name": "web-demo",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d D:\\DartsWM-Tippspiel\\web && set NEXT_PUBLIC_SUPABASE_URL=demo&& set PATH=D:\\node.js;%PATH%&& npx next dev -p 3001"
+      ],
+      "port": 3001
     }
   ]
 }
