@@ -7,6 +7,7 @@ import type { SaveResult } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MatchStatus, Player, Round } from "@/lib/types";
 import { PlayerAvatar, UserAvatar } from "./Avatar";
+import { PhotoBulkUpload } from "./PhotoBulkUpload";
 import { QuickResults } from "./QuickResults";
 
 export type AdminMatch = {
@@ -95,6 +96,7 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
 
       {tab === "players" && (
         <>
+          <PhotoBulkUpload players={players} />
           <PlayerForm pending={pending} onAdd={(p) => run(() => addPlayer(p), "Spieler angelegt ")} />
           <div className="section-title">Spieler ({players.length})</div>
           {players.map((p) => (

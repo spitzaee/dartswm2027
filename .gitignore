@@ -15,3 +15,7 @@ desktop.ini
 
 # Rohdaten der Auslosung (per Skript neu ladbar)
 draw/raw/
+
+# Spielerfotos (Urheberrecht – nicht ins Repository, nur die Liste)
+spielerfotos/*
+!spielerfotos/FEHLENDE_FOTOS.md
