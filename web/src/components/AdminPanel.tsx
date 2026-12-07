@@ -1,8 +1,8 @@
 "use client";
-import { Camera, Trash2 } from "lucide-react";
+import { Camera, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { addMatch, addPlayer, deleteMatch, deletePlayer, deleteTipper, type AdminUser, setPlayerDebutant, setPlayerFemale, setStat, updateMatch } from "@/app/admin-actions";
+import { addMatch, addPlayer, deleteMatch, deletePlayer, deleteTipper, updatePlayer, type AdminUser, setPlayerDebutant, setPlayerFemale, setStat, updateMatch } from "@/app/admin-actions";
 import type { SaveResult } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MatchStatus, Player, Round } from "@/lib/types";
@@ -60,7 +60,7 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
 
       {tab === "today" && (
         <QuickResults matches={matches} rounds={rounds} byId={byId} pending={pending}
-          onSave={(id, u) => run(() => updateMatch(id, u), u.status === "finished" ? `Ergebnis ${u.score1}:${u.score2} gespeichert` : "Spiel aktualisiert ")} />
+          onSave={(id, u) => run(() => updateMatch(id, u), u.status === "finished" ? `Ergebnis ${u.score1}:${u.score2} gespeichert` : "Spiel aktualisiert")} />
       )}
 
       {tab === "results" && (
@@ -68,7 +68,7 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
           {matches.length === 0 && <Empty text="Noch keine Spiele angelegt." />}
           {matches.map((m) => (
             <ResultRow key={m.id} m={m} rounds={rounds} byId={byId} pending={pending}
-              onSave={(u) => run(() => updateMatch(m.id, u), "Spiel aktualisiert ")} />
+              onSave={(u) => run(() => updateMatch(m.id, u), "Spiel aktualisiert")} />
           ))}
         </div>
       )}
@@ -76,7 +76,7 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
       {tab === "matches" && (
         <>
           <MatchForm players={players} rounds={rounds} pending={pending}
-            onAdd={(m) => run(() => addMatch(m), "Spiel angelegt ")} />
+            onAdd={(m) => run(() => addMatch(m), "Spiel angelegt")} />
           <div className="section-title">Angelegte Spiele ({matches.length})</div>
           {matches.map((m) => (
             <div key={m.id} className="row text-sm">
@@ -97,29 +97,8 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
       {tab === "players" && (
         <>
           <PhotoBulkUpload players={players} />
-          <PlayerForm pending={pending} onAdd={(p) => run(() => addPlayer(p), "Spieler angelegt ")} />
-          <div className="section-title">Spieler ({players.length})</div>
-          {players.map((p) => (
-            <div key={p.id} className="row text-sm">
-              <PlayerAvatar player={p} size={40} />
-              <div className="flex-1">
-                <b>{p.name}</b>
-                <small className="block text-muted">{p.country_code} · #{p.world_rank ?? "–"} · {p.nickname ?? ""}</small>
-              </div>
-              <button disabled={pending} title="WM-Debütant umschalten"
-                className={`rounded-md border px-2 py-1 text-xs transition-colors ${p.is_debutant ? "border-accent text-accent-text" : "border-line text-muted"}`}
-                onClick={() => run(() => setPlayerDebutant(p.id, !p.is_debutant), p.is_debutant ? "Debütant entfernt" : "Als Debütant markiert ")}>
-                {p.is_debutant ? "Debütant" : "kein Debütant"}
-              </button>
-              <button disabled={pending} title="Spielerin umschalten"
-                className={`rounded-md border px-2 py-1 text-xs transition-colors ${p.is_female ? "border-accent text-accent-text" : "border-line text-muted"}`}
-                onClick={() => run(() => setPlayerFemale(p.id, !p.is_female), p.is_female ? "Markierung Frau entfernt" : "Als Spielerin markiert ")}>
-                {p.is_female ? "Spielerin" : "keine Spielerin"}
-              </button>
-              <button className="text-neg" disabled={pending}
-                onClick={() => confirm(`${p.name} löschen?`) && run(() => deletePlayer(p.id), "Spieler gelöscht")} aria-label="Spieler löschen"><Trash2 size={16} strokeWidth={1.5} /></button>
-            </div>
-          ))}
+          <PlayerForm pending={pending} onAdd={(p) => run(() => addPlayer(p), "Spieler angelegt")} />
+          <PlayerList players={players} pending={pending} run={run} />
         </>
       )}
 
@@ -160,17 +139,17 @@ Alle Spiel- und Bonustipps werden gelöscht. Das kann nicht rückgängig gemacht
             Die anderen Bonustipps (Weltmeister, Halbfinalisten, „am weitesten“) werden automatisch aus den Ergebnissen berechnet.
           </p>
           <StatRow label="Anzahl 180er" value={stats.total_180s} pending={pending}
-            onSave={(v) => run(() => setStat("total_180s", v), "180er gespeichert ")} />
+            onSave={(v) => run(() => setStat("total_180s", v), "180er gespeichert")} />
           <div className="flex items-center gap-2">
             <span className="flex-1 font-medium">Schlechtester Average R1</span>
             <select className="input !w-48" value={stats.worst_avg_r1 ?? ""} disabled={pending}
-              onChange={(e) => run(() => setStat("worst_avg_r1", e.target.value ? Number(e.target.value) : null), "Gespeichert ")}>
+              onChange={(e) => run(() => setStat("worst_avg_r1", e.target.value ? Number(e.target.value) : null), "Gespeichert")}>
               <option value="">– noch offen –</option>
               {[...players].sort((a, b) => a.name.localeCompare(b.name)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </div>
           <StatRow label="Anzahl 9-Darter" value={stats.total_9darters} pending={pending}
-            onSave={(v) => run(() => setStat("total_9darters", v), "9-Darter gespeichert ")} />
+            onSave={(v) => run(() => setStat("total_9darters", v), "9-Darter gespeichert")} />
         </div>
       )}
     </div>
@@ -321,6 +300,90 @@ function PlayerForm({ pending, onAdd }: {
         Spielerin (für „Beste Frau“)
       </label>
       <button className="btn" disabled={pending}>Spieler anlegen</button>
+    </form>
+  );
+}
+
+function PlayerList({ players, pending, run }: {
+  players: Player[]; pending: boolean; run: (fn: () => Promise<SaveResult>, okText: string) => void;
+}) {
+  const [q, setQ] = useState("");
+  const [onlyNoNick, setOnlyNoNick] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
+  const list = players.filter((p) =>
+    (!onlyNoNick || !p.nickname) && `${p.name} ${p.nickname ?? ""} ${p.country_code ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
+
+  return (
+    <>
+      <div className="section-title">Spieler ({players.length})</div>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <input className="input max-w-[280px]" placeholder="Spieler suchen" value={q} onChange={(e) => setQ(e.target.value)} />
+        <label className="flex items-center gap-2 text-sm text-text-2">
+          <input type="checkbox" checked={onlyNoNick} onChange={(e) => setOnlyNoNick(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
+          nur ohne Spitzname ({players.filter((p) => !p.nickname).length})
+        </label>
+      </div>
+      {list.map((p) => editId === p.id ? (
+        <PlayerEdit key={p.id} p={p} pending={pending} onCancel={() => setEditId(null)}
+          onSave={(u) => { run(() => updatePlayer(p.id, u), `${u.name} gespeichert`); setEditId(null); }} />
+      ) : (
+        <div key={p.id} className="row flex-wrap text-sm">
+          <PlayerAvatar player={p} size={40} />
+          <div className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{p.name}</span>
+            <span className="meta block truncate">
+              {p.country_code} · {p.world_rank ? `Nr. ${p.world_rank}` : "ohne Rang"} · {p.nickname ?? <span className="text-accent-text">kein Spitzname</span>}
+            </span>
+          </div>
+          <button disabled={pending} title="Bearbeiten" aria-label={`${p.name} bearbeiten`} className="text-text-2 hover:text-text" onClick={() => setEditId(p.id)}>
+            <Pencil size={16} strokeWidth={1.5} />
+          </button>
+          <button className="text-neg" disabled={pending}
+            onClick={() => confirm(`${p.name} löschen?`) && run(() => deletePlayer(p.id), "Spieler gelöscht")} aria-label="Spieler löschen"><Trash2 size={16} strokeWidth={1.5} /></button>
+          <div className="flex basis-full gap-2 pl-[52px] min-[700px]:basis-auto min-[700px]:pl-0">
+            <button disabled={pending} title="WM-Debütant umschalten"
+              className={`rounded-md border px-2 py-1 text-xs transition-colors ${p.is_debutant ? "border-accent text-accent-text" : "border-line text-muted"}`}
+              onClick={() => run(() => setPlayerDebutant(p.id, !p.is_debutant), p.is_debutant ? "Debütant entfernt" : "Als Debütant markiert")}>
+              {p.is_debutant ? "Debütant" : "kein Debütant"}
+            </button>
+            <button disabled={pending} title="Spielerin umschalten"
+              className={`rounded-md border px-2 py-1 text-xs transition-colors ${p.is_female ? "border-accent text-accent-text" : "border-line text-muted"}`}
+              onClick={() => run(() => setPlayerFemale(p.id, !p.is_female), p.is_female ? "Markierung Frau entfernt" : "Als Spielerin markiert")}>
+              {p.is_female ? "Spielerin" : "keine Spielerin"}
+            </button>
+          </div>
+        </div>
+      ))}
+      {list.length === 0 && <p className="meta">Keine Spieler gefunden</p>}
+    </>
+  );
+}
+
+function PlayerEdit({ p, pending, onSave, onCancel }: {
+  p: Player; pending: boolean;
+  onSave: (u: { name: string; nickname: string; country_code: string; world_rank: number | null }) => void;
+  onCancel: () => void;
+}) {
+  const [f, setF] = useState({ name: p.name, nickname: p.nickname ?? "", country_code: p.country_code ?? "", world_rank: p.world_rank?.toString() ?? "" });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+  return (
+    <form className="card mb-1 flex flex-col gap-2 text-sm" onSubmit={(e) => {
+      e.preventDefault();
+      onSave({ ...f, world_rank: f.world_rank ? Number(f.world_rank) : null });
+    }}>
+      <div className="flex items-center gap-3">
+        <PlayerAvatar player={p} size={40} />
+        <input className="input" value={f.name} onChange={set("name")} aria-label="Name" required />
+      </div>
+      <input className="input" placeholder="Spitzname, z. B. The Rebel" value={f.nickname} onChange={set("nickname")} aria-label="Spitzname" autoFocus />
+      <div className="flex gap-2">
+        <input className="input" placeholder="Land (ENG, GER …)" maxLength={3} value={f.country_code} onChange={set("country_code")} aria-label="Land" />
+        <input className="input" placeholder="Weltrangliste" inputMode="numeric" value={f.world_rank} onChange={(e) => setF({ ...f, world_rank: e.target.value.replace(/\D/g, "") })} aria-label="Weltranglistenplatz" />
+      </div>
+      <div className="flex gap-2">
+        <button className="btn" disabled={pending}>Speichern</button>
+        <button type="button" className="btn-2" onClick={onCancel}>Abbrechen</button>
+      </div>
     </form>
   );
 }

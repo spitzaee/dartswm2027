@@ -142,3 +142,17 @@ export async function deleteTipper(id: string): Promise<SaveResult> {
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+export async function updatePlayer(
+  id: number, u: { name: string; nickname: string; country_code: string; world_rank: number | null },
+): Promise<SaveResult> {
+  if (u.name.trim().length < 3) return { ok: false, error: "Name fehlt." };
+  if (u.world_rank !== null && (!Number.isInteger(u.world_rank) || u.world_rank < 1)) return { ok: false, error: "Ungültiger Weltranglistenplatz." };
+  const supabase = await adminClient();
+  return done((await supabase.from("players").update({
+    name: u.name.trim(),
+    nickname: u.nickname.trim() || null,
+    country_code: u.country_code.trim().toUpperCase() || null,
+    world_rank: u.world_rank,
+  }).eq("id", id)).error);
+}
