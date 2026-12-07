@@ -44,7 +44,8 @@ export type LeaderRow = {
   bonus_points?: number;
 };
 
-export const LOCK_MINUTES = 30;
+/** Tippschluss: genau zur angesetzten Startzeit (= Session-Start), kein Vorlauf */
+export const LOCK_MINUTES = 0;
 
 export function lockTime(m: Pick<MatchView, "scheduled_at">): number | null {
   return m.scheduled_at ? new Date(m.scheduled_at).getTime() - LOCK_MINUTES * 60_000 : null;

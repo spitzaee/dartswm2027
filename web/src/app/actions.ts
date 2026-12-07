@@ -50,7 +50,7 @@ export async function saveBonusTip(
     }
   }
 
-  // Tippschluss prüft die Datenbank (RLS: 30 min vor dem ersten WM-Spiel)
+  // Tippschluss prüft die Datenbank (RLS: Beginn des ersten WM-Spiels)
   const { error } = await supabase.from("bonus_tips").upsert(
     { user_id: data.user.id, category: cat.id, player_ids: ids, number_value: cat.kind === "estimate" ? numberValue : null,
       updated_at: new Date().toISOString() },

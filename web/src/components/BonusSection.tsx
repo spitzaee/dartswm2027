@@ -54,7 +54,7 @@ export function BonusSection({ data }: { data: BonusData }) {
         <div className="card mb-4">
           <div className="text-[13px] text-text-2">Tippschluss Bonustipps</div>
           <div className={`mt-1 text-xl font-medium ${data.lockAt === null ? "" : "num"}`}>
-            {data.lockAt === null ? "30 Minuten vor dem ersten Spiel" : now === null ? " " : formatCountdown(data.lockAt - now)}
+            {data.lockAt === null ? "Beginn des ersten Spiels" : now === null ? " " : formatCountdown(data.lockAt - now)}
           </div>
           <div className="meta mt-1">Danach sind alle Bonustipps fix</div>
         </div>

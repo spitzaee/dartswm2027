@@ -67,11 +67,11 @@ create table public.matches (
   unique (round_id, bracket_pos)
 );
 
--- Tippschluss: 30 Minuten vor angesetzter Startzeit (pro Spiel)
+-- Tippschluss: zur angesetzten Startzeit (pro Spiel, = Session-Start)
 create function public.match_is_open(m_id int) returns boolean
 language sql stable as $$
   select scheduled_at is not null
-     and now() < scheduled_at - interval '30 minutes'
+     and now() < scheduled_at
      and status = 'scheduled'
   from public.matches where id = m_id
 $$;
@@ -179,7 +179,7 @@ create policy "edit own profile" on public.profiles for update to authenticated
 create policy "read tips" on public.tips for select to authenticated
   using (user_id = auth.uid() or not public.match_is_open(match_id));
 
--- Tipps abgeben/ändern nur bis 30 min vor Spielbeginn
+-- Tipps abgeben/ändern nur bis zum Spielbeginn
 create policy "insert own tip" on public.tips for insert to authenticated
   with check (user_id = auth.uid() and public.match_is_open(match_id));
 create policy "update own tip" on public.tips for update to authenticated

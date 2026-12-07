@@ -262,7 +262,7 @@ function MatchForm({ players, rounds, pending, onAdd }: {
       </div>
       {sel(p1, setP1, "Spieler 1")}
       {sel(p2, setP2, "Spieler 2")}
-      <label className="text-muted">Angesetzte Startzeit (Tippschluss 30 min vorher)</label>
+      <label className="text-muted">Angesetzte Startzeit = Tippschluss (Session-Start)</label>
       <input className="input" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
       <button className="btn" disabled={pending}>Spiel anlegen</button>
     </form>

@@ -34,7 +34,7 @@ export default async function TippenPage() {
         </section>
       ))}
       <p className="meta mt-6 text-center">
-        Tippschluss: jeweils 30 min vor angesetzter Startzeit · 4 Pkt exakt · 2 Pkt richtiger Sieger
+        Tippschluss: jeweils zum Beginn der Session · 4 Pkt exakt · 2 Pkt richtiger Sieger
       </p>
     </>
   );

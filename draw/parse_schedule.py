@@ -68,7 +68,7 @@ sql = [
     "-- =====================================================================",
     "-- DartsWM2027 – Startzeiten 1. Runde (Session-Start, GMT/UTC) + PDC-Spielnummer",
     "-- Erzeugt von draw/parse_schedule.py aus dem Wikipedia-Spielplan.",
-    "-- Einmalig im Supabase \"SQL Editor\" ausführen. Tippschluss je Spiel = 30 min vor Sessionbeginn.",
+    "-- Einmalig im Supabase \"SQL Editor\" ausführen. Tippschluss je Spiel = Sessionbeginn.",
     "-- =====================================================================",
     "",
     "alter table public.matches add column if not exists match_no int;",

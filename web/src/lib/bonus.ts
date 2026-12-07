@@ -70,10 +70,10 @@ export function eligiblePlayers(players: Player[], filter: BonusFilter) {
     .sort((a, b) => (a.world_rank ?? 9999) - (b.world_rank ?? 9999) || a.name.localeCompare(b.name));
 }
 
-/** Tippschluss für Bonustipps: 30 min vor dem ersten Spiel (null = noch keine Spiele angesetzt) */
+/** Tippschluss für Bonustipps: Beginn des ersten Spiels (null = noch keine Spiele angesetzt) */
 export function bonusLockTime(matches: Pick<MatchView, "scheduled_at">[]): number | null {
   const times = matches.map((m) => m.scheduled_at).filter(Boolean).map((t) => new Date(t!).getTime());
-  return times.length ? Math.min(...times) - 30 * 60_000 : null;
+  return times.length ? Math.min(...times) : null;
 }
 
 /* ---------- Turnierstand ---------- */

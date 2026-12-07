@@ -31,10 +31,10 @@ create table public.tournament_stats (
 );
 insert into public.tournament_stats (key, value) values ('total_180s', null), ('total_9darters', null);
 
--- Bonustipps sind offen bis 30 min vor dem ersten WM-Spiel
+-- Bonustipps sind offen bis zum Beginn des ersten WM-Spiels
 create function public.bonus_open() returns boolean
 language sql stable as $$
-  select coalesce(now() < (select min(scheduled_at) from public.matches) - interval '30 minutes', true)
+  select coalesce(now() < (select min(scheduled_at) from public.matches), true)
 $$;
 
 alter table public.bonus_tips       enable row level security;
