@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ImageLightbox } from "@/components/ImageLightbox";
+import { THEME, THEME_COLOR } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -9,11 +10,11 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "DartsWM2027",
   description: "Das Darts-WM-Tippspiel für die Kollegenrunde",
-  appleWebApp: { capable: true, title: "DartsWM2027", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "DartsWM2027", statusBarStyle: THEME === "mint" ? "default" : "black-translucent" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#141415",
+  themeColor: THEME_COLOR,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -21,7 +22,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang="de" data-theme={THEME} className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body>
         {children}
         <ImageLightbox />

@@ -16,7 +16,7 @@ export function NextLock({ matches }: { matches: MatchView[] }) {
         <div className="num mt-1 text-2xl leading-tight font-medium">{formatCountdown((lockTime(next) ?? 0) - now)}</div>
         <div className="mt-1 text-[13px] text-text-2">
           {next.p1 ? lastName(next.p1.name) : "offen"} – {next.p2 ? lastName(next.p2.name) : "offen"}
-          {!next.myTip && <span className="text-accent"> · noch nicht getippt</span>}
+          {!next.myTip && <span className="text-accent-text"> · noch nicht getippt</span>}
         </div>
       </div>
       <Link href="/tippen" className="btn">Jetzt tippen</Link>

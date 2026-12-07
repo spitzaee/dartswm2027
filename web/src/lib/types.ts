@@ -20,6 +20,7 @@ export type Tip = { match_id: number; score1: number; score2: number };
 export type MatchView = {
   id: number;
   bracket_pos: number;
+  match_no?: number | null;   // PDC-Spielnummer (Reihenfolge innerhalb der Session)
   round: Round;
   p1: Player | null;
   p2: Player | null;

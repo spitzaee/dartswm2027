@@ -95,7 +95,7 @@ export function MatchCard({ match }: { match: MatchView }) {
             <span className="text-text-2">
               {msg ? <span className={msg.ok ? "text-pos" : "text-neg"}>{msg.text}</span>
                 : tip ? <>Dein Tipp <span className="num text-text">{tip[0]}:{tip[1]}</span> · änderbar bis {lock && formatTime(new Date(lock).toISOString())}</>
-                : <span className="text-accent">Noch kein Tipp abgegeben</span>}
+                : <span className="text-accent-text">Noch kein Tipp abgegeben</span>}
             </span>
             <span className="meta shrink-0">{match.tipCount} getippt</span>
           </div>

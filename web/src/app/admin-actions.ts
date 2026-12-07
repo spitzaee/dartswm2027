@@ -127,3 +127,18 @@ export async function deleteMatch(id: number): Promise<SaveResult> {
   const supabase = await adminClient();
   return done((await supabase.from("matches").delete().eq("id", id)).error);
 }
+
+/* ---------- Tipper verwalten ---------- */
+export type AdminUser = {
+  id: string; email: string; display_name: string; avatar_url: string | null; is_admin: boolean;
+  created_at: string; last_sign_in_at: string | null; tip_count: number; bonus_count: number;
+};
+
+export async function deleteTipper(id: string): Promise<SaveResult> {
+  const supabase = await adminClient();
+  const { error } = await supabase.rpc("admin_delete_user", { target: id });
+  if (error) return { ok: false, error: /does not exist|Could not find/i.test(error.message)
+    ? "Funktion fehlt – bitte supabase/06_admin_users.sql ausführen." : error.message };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

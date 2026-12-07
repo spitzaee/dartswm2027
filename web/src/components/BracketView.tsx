@@ -18,7 +18,7 @@ export function BracketView({ bracket, initial, myPicks }: {
 
   return (
     <div>
-      <div className="seg sticky top-[72px] z-10 mb-3 overflow-x-auto">
+      <div className="seg sticky top-[calc(72px+env(safe-area-inset-top))] z-10 mb-3 overflow-x-auto">
         {BRACKET_ROUNDS.map((r) => (
           <button key={r.id} onClick={() => setTab(r.id)} className={`!flex-none px-3 ${tab === r.id ? "on" : ""}`}>{r.short}</button>
         ))}

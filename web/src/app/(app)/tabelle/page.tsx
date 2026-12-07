@@ -15,7 +15,7 @@ export default async function TabellePage() {
         <section className="card mb-4 !p-0" aria-label="Die ersten drei">
           {top.map((r, i) => (
             <div key={r.user_id} className={`flex items-center gap-4 px-4 py-3 ${i > 0 ? "border-t border-line" : ""}`}>
-              <span className={`num w-5 text-center text-lg ${i === 0 ? "text-accent" : "text-muted"}`}>{i + 1}</span>
+              <span className={`num w-5 text-center text-lg ${i === 0 ? "text-accent-text" : "text-muted"}`}>{i + 1}</span>
               <UserAvatar name={r.display_name} url={r.avatar_url} size={i === 0 ? 48 : 40} />
               <Link href={`/tipper/${r.user_id}`} className="min-w-0 flex-1">
                 <span className={`block truncate ${i === 0 ? "text-base font-medium" : "text-[15px]"}`}>{r.display_name}</span>

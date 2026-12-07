@@ -33,7 +33,7 @@ export async function getMatches(): Promise<MatchView[]> {
   const { data: matches, error } = await supabase
     .from("matches")
     .select(
-      "id, bracket_pos, scheduled_at, status, score1, score2, round:rounds(id,name,sets_to_win), p1:players!matches_player1_id_fkey(*), p2:players!matches_player2_id_fkey(*)",
+      "*, round:rounds(id,name,sets_to_win), p1:players!matches_player1_id_fkey(*), p2:players!matches_player2_id_fkey(*)",
     )
     .neq("status", "cancelled")
     .order("scheduled_at", { ascending: true, nullsFirst: false });
@@ -44,7 +44,10 @@ export async function getMatches(): Promise<MatchView[]> {
   const byMatch = new Map<number, (Tip & { user_id: string })[]>();
   (tips ?? []).forEach((t) => byMatch.set(t.match_id, [...(byMatch.get(t.match_id) ?? []), t]));
 
-  return (matches ?? []).map((m) => {
+  const sorted = [...(matches ?? [])].sort((a, b) =>
+    (a.scheduled_at ?? "9999").localeCompare(b.scheduled_at ?? "9999") || (a.match_no ?? 999) - (b.match_no ?? 999) || a.bracket_pos - b.bracket_pos);
+
+  return sorted.map((m) => {
     const all = byMatch.get(m.id) ?? [];
     const mine = all.find((t) => t.user_id === user?.id) ?? null;
     const base = m as unknown as Omit<MatchView, "myTip" | "dist" | "tipCount">;

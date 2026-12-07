@@ -31,7 +31,7 @@ function Skeleton() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-line bg-bg/90 px-4 backdrop-blur-md">
+      <header className="sticky top-0 z-20 flex h-[calc(64px+env(safe-area-inset-top))] items-center justify-between gap-4 border-b border-line bg-bg/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <Link href="/" aria-label="Startseite"><Logo /></Link>
         <BottomNav variant="top" />
         <Suspense fallback={<div className="h-9 w-9 rounded-full bg-card" />}>

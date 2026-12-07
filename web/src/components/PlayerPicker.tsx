@@ -56,7 +56,7 @@ export function PlayerPicker({ title, players, selectedId, takenIds, onPick, onC
                     {p.country_code} · #{p.world_rank ?? "–"}{p.nickname ? ` · ${p.nickname}` : ""}{p.is_debutant ? " · Debütant" : ""}{p.is_female ? " · Spielerin" : ""}
                   </small>
                 </div>
-                {sel && <span className="text-accent">gewählt</span>}
+                {sel && <span className="text-accent-text">gewählt</span>}
                 {taken && <span className="text-xs text-muted">schon gewählt</span>}
               </button>
             );

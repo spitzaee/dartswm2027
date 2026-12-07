@@ -2,11 +2,11 @@
 import { Camera, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { addMatch, addPlayer, deleteMatch, deletePlayer, setPlayerDebutant, setPlayerFemale, setStat, updateMatch } from "@/app/admin-actions";
+import { addMatch, addPlayer, deleteMatch, deletePlayer, deleteTipper, type AdminUser, setPlayerDebutant, setPlayerFemale, setStat, updateMatch } from "@/app/admin-actions";
 import type { SaveResult } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MatchStatus, Player, Round } from "@/lib/types";
-import { PlayerAvatar } from "./Avatar";
+import { PlayerAvatar, UserAvatar } from "./Avatar";
 import { QuickResults } from "./QuickResults";
 
 export type AdminMatch = {
@@ -22,11 +22,12 @@ const toLocalInput = (iso: string | null) => {
 };
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 
-type Tab = "today" | "results" | "matches" | "players" | "bonus";
+type Tab = "today" | "results" | "matches" | "players" | "tipper" | "bonus";
 type Stats = { total_180s: number | null; total_9darters: number | null; worst_avg_r1: number | null };
 
-export function AdminPanel({ players, rounds, matches, stats }: {
+export function AdminPanel({ players, rounds, matches, stats, users, usersError, meId }: {
   players: Player[]; rounds: Round[]; matches: AdminMatch[]; stats: Stats;
+  users: AdminUser[]; usersError: string | null; meId: string;
 }) {
   const [tab, setTab] = useState<Tab>("today");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -48,10 +49,9 @@ export function AdminPanel({ players, rounds, matches, stats }: {
 
   return (
     <div>
-      <div className="mb-3.5 flex rounded-xl border border-line bg-card p-1">
-        {([["today", "Heute"], ["results", "Alle"], ["matches", "Spiele"], ["players", "Spieler"], ["bonus", "Bonus"]] as [Tab, string][]).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)}
-            className={`flex-1 rounded-lg px-2.5 py-2 text-[13px] font-medium ${tab === k ? "bg-raised text-text" : "text-muted"}`}>{l}</button>
+      <div className="seg mb-4 overflow-x-auto">
+        {([["today", "Heute"], ["results", "Alle"], ["matches", "Spiele"], ["players", "Spieler"], ["tipper", "Tipper"], ["bonus", "Bonus"]] as [Tab, string][]).map(([k, l]) => (
+          <button key={k} onClick={() => setTab(k)} className={`!flex-none px-3 min-[600px]:!flex-1 ${tab === k ? "on" : ""}`}>{l}</button>
         ))}
       </div>
 
@@ -105,12 +105,12 @@ export function AdminPanel({ players, rounds, matches, stats }: {
                 <small className="block text-muted">{p.country_code} · #{p.world_rank ?? "–"} · {p.nickname ?? ""}</small>
               </div>
               <button disabled={pending} title="WM-Debütant umschalten"
-                className={`rounded-md border px-2 py-1 text-xs transition-colors ${p.is_debutant ? "border-accent text-accent" : "border-line text-muted"}`}
+                className={`rounded-md border px-2 py-1 text-xs transition-colors ${p.is_debutant ? "border-accent text-accent-text" : "border-line text-muted"}`}
                 onClick={() => run(() => setPlayerDebutant(p.id, !p.is_debutant), p.is_debutant ? "Debütant entfernt" : "Als Debütant markiert ")}>
                 {p.is_debutant ? "Debütant" : "kein Debütant"}
               </button>
               <button disabled={pending} title="Spielerin umschalten"
-                className={`rounded-md border px-2 py-1 text-xs transition-colors ${p.is_female ? "border-accent text-accent" : "border-line text-muted"}`}
+                className={`rounded-md border px-2 py-1 text-xs transition-colors ${p.is_female ? "border-accent text-accent-text" : "border-line text-muted"}`}
                 onClick={() => run(() => setPlayerFemale(p.id, !p.is_female), p.is_female ? "Markierung Frau entfernt" : "Als Spielerin markiert ")}>
                 {p.is_female ? "Spielerin" : "keine Spielerin"}
               </button>
@@ -119,6 +119,35 @@ export function AdminPanel({ players, rounds, matches, stats }: {
             </div>
           ))}
         </>
+      )}
+
+      {tab === "tipper" && (
+        <div>
+          {usersError && <div className="card mb-3 text-sm text-neg">{usersError}</div>}
+          <p className="meta mb-3">Entfernen löscht das Konto samt allen Spiel- und Bonustipps endgültig. Die Person kann sich danach neu anmelden und startet bei 0.</p>
+          {users.map((u) => (
+            <div key={u.id} className="row text-sm">
+              <UserAvatar name={u.display_name} url={u.avatar_url} />
+              <div className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{u.display_name}{u.is_admin ? " · Admin" : ""}{u.id === meId ? " (du)" : ""}</span>
+                <span className="meta block truncate">{u.email}</span>
+                <span className="meta">
+                  <span className="num">{u.tip_count}</span> Spieltipps · <span className="num">{u.bonus_count}</span> Bonustipps
+                  {u.last_sign_in_at ? ` · zuletzt ${new Date(u.last_sign_in_at).toLocaleDateString("de-DE")}` : ""}
+                </span>
+              </div>
+              {u.id !== meId && (
+                <button className="text-neg" disabled={pending} aria-label={`${u.display_name} entfernen`}
+                  onClick={() => confirm(`${u.display_name} (${u.email}) endgültig entfernen?
+
+Alle Spiel- und Bonustipps werden gelöscht. Das kann nicht rückgängig gemacht werden.`)
+                    && run(() => deleteTipper(u.id), `${u.display_name} entfernt`)}>
+                  <Trash2 size={16} strokeWidth={1.5} />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
       )}
 
       {tab === "bonus" && (

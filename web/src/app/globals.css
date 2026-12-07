@@ -6,6 +6,7 @@
    Zahlen in Mono wie auf der Anzeigetafel.
    ===================================================================== */
 :root {
+  /* Theme "brass" (Graphit + Messing) – Standardwerte */
   --deep: #0f0f10;      /* tiefste Fläche (Navigation) */
   --bg: #141415;        /* Seitenhintergrund */
   --card: #19191b;      /* Karten */
@@ -17,9 +18,38 @@
   --muted: #85858b;
   --accent: #d4a24c;    /* Messing */
   --accent-ink: #1c1608;/* Text auf Messing */
+  --accent-text: #d4a24c; /* Akzent als Schriftfarbe */
   --pos: #4cc38a;
   --neg: #e5484d;
+  --nav-bg: rgb(15 15 16 / 0.92);
+  --cc-bg: rgb(15 15 16 / 0.72);
+  --me-border: rgb(212 162 76 / 0.45);
+  --on-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+/* Theme "mint": Blassmint (Fläche), Mitternachtsblau (Text, Navigation), Koralle (Akzent) */
+[data-theme="mint"] {
+  --deep: #002941;
+  --bg: #cfe8e1;
+  --card: #e6f3ef;
+  --raised: #d8ece6;
+  --line: rgb(0 41 65 / 0.12);
+  --line-strong: rgb(0 41 65 / 0.24);
+  --text: #002941;
+  --text-2: #2f5266;
+  --muted: #4a6878;
+  --accent: #fd6e6e;    /* Koralle */
+  --accent-ink: #002941;/* Mitternachtsblau auf Koralle (Kontrast > 4.5) */
+  --accent-text: #a83434; /* dunklere Koralle für Text auf Mint (Kontrast ≈ 4.8) */
+  --pos: #1d7a52;
+  --neg: #c0392b;
+  --nav-bg: rgb(0 41 65 / 0.96);
+  --cc-bg: rgb(0 41 65 / 0.78);
+  --me-border: rgb(253 110 110 / 0.7);
+  --on-shadow: 0 1px 2px rgb(0 41 65 / 0.08);
+  color-scheme: light;
 }
 
 @theme inline {
@@ -34,6 +64,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
   --color-pos: var(--pos);
   --color-neg: var(--neg);
   --font-sans: var(--font-geist-sans);
@@ -55,20 +86,20 @@ button { cursor: pointer; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .page-title { font-size: 24px; line-height: 1.2; font-weight: 500; margin: 8px 4px 16px; }
 .section-title { font-size: 13px; color: var(--text-2); font-weight: 500; margin: 24px 4px 8px; display: flex; justify-content: space-between; align-items: center; }
-.section-title a { color: var(--accent); font-size: 13px; }
+.section-title a { color: var(--accent-text); font-size: 13px; }
 
 /* Status als ruhiger Text statt Pillen */
 .meta { font-size: 12px; color: var(--muted); }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .status.live { color: var(--neg); }
 .status.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--neg); }
-.status.warn { color: var(--accent); }
+.status.warn { color: var(--accent-text); }
 
 /* Avatare: neutrale Fläche, Fotos bringen die Farbe */
 .av { border-radius: 50%; display: grid; place-items: center; font-weight: 500; color: var(--text-2); flex: none; position: relative; overflow: hidden; background: var(--raised); border: 1px solid var(--line); }
 .av.p { border-radius: 10px; }
 .av img { width: 100%; height: 100%; object-fit: cover; }
-.av .cc { position: absolute; bottom: 0; left: 0; right: 0; font-size: 9px; line-height: 12px; text-align: center; background: rgb(15 15 16 / 0.72); color: var(--text-2); }
+.av .cc { position: absolute; bottom: 0; left: 0; right: 0; font-size: 9px; line-height: 12px; text-align: center; background: var(--cc-bg); color: #ededed; }
 .av.zoomable { cursor: zoom-in; }
 button .av.zoomable, a .av.zoomable, label .av.zoomable { cursor: inherit; }
 
@@ -97,17 +128,17 @@ button .av.zoomable, a .av.zoomable, label .av.zoomable { cursor: inherit; }
 
 /* Tabellenzeilen */
 .row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 12px; margin-bottom: 4px; background: var(--card); border: 1px solid var(--line); }
-.row.me { border-color: rgb(212 162 76 / 0.45); }
+.row.me { border-color: var(--me-border); }
 
 /* Segment-Reiter */
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
 .seg button, .seg a { flex: 1; height: 32px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
-.seg .on { background: var(--raised); color: var(--text); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); }
+.seg .on { background: var(--raised); color: var(--text); box-shadow: var(--on-shadow); }
 
 /* Navigation: unten am Handy, oben am Desktop */
 .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 30;
   display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
-  background: rgb(15 15 16 / 0.92); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+  background: var(--nav-bg); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
 .nav a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); padding: 6px 0; border-radius: 8px; transition: color 150ms var(--ease); }
 .nav a.on { color: var(--text); }
 .nav a.on svg { color: var(--accent); }
@@ -122,3 +153,8 @@ button .av.zoomable, a .av.zoomable, label .av.zoomable { cursor: inherit; }
 }
 .seg { scrollbar-width: none; }
 .seg::-webkit-scrollbar { display: none; }
+
+/* Mint: Navigationsleiste in Mitternachtsblau mit hellen Einträgen */
+[data-theme="mint"] .nav a { color: rgb(207 232 225 / 0.7); }
+[data-theme="mint"] .nav a.on { color: #cfe8e1; }
+[data-theme="mint"] .seg .on { background: var(--card); }

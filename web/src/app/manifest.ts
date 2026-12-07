@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { THEME_COLOR } from "@/lib/theme";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -7,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Das Darts-WM-Tippspiel für die Kollegenrunde",
     start_url: "/",
     display: "standalone",
-    background_color: "#141415",
-    theme_color: "#141415",
+    background_color: THEME_COLOR,
+    theme_color: THEME_COLOR,
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }
