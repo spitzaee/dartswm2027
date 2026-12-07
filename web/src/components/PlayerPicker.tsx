@@ -29,7 +29,7 @@ export function PlayerPicker({ title, players, selectedId, takenIds, onPick, onC
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="flex max-h-[85dvh] w-full max-w-[480px] flex-col rounded-t-[20px] border border-line bg-deep pb-[env(safe-area-inset-bottom)]"
+      <div className="flex max-h-[85dvh] w-full max-w-[480px] flex-col rounded-t-[20px] border border-line bg-card pb-[env(safe-area-inset-bottom)]"
         onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
         <div className="mx-auto mt-2.5 mb-3 h-[5px] w-11 rounded-full bg-line" />
         <div className="flex items-center justify-between px-5">

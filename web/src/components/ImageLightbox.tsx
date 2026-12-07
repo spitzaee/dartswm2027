@@ -35,20 +35,20 @@ export function ImageLightbox() {
 
   if (!shown) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-black/85 p-6 backdrop-blur-md"
+    <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 overlay p-6 backdrop-blur-md"
       onClick={() => setShown(null)} role="dialog" aria-label={shown.title}>
-      <button className="absolute top-4 right-4 text-text-2 hover:text-text" aria-label="Schließen"><X size={24} strokeWidth={1.5} /></button>
+      <button className="overlay-2 absolute top-4 right-4 hover:opacity-80" aria-label="Schließen"><X size={24} strokeWidth={1.5} /></button>
       <img src={shown.src} alt={shown.title}
-        className="max-h-[70dvh] max-w-full rounded-[20px] object-contain ring-1 ring-line" />
+        className="max-h-[70dvh] max-w-full rounded-[20px] object-contain" />
       <div className="text-center">
-        <b className="text-xl">{shown.title}</b>
-        {shown.sub && <div className="text-sm text-muted">{shown.sub}</div>}
+        <span className="block text-xl font-medium">{shown.title}</span>
+        {shown.sub && <div className="overlay-2 mt-1 text-sm">{shown.sub}</div>}
       </div>
       {shown.credit && (
         <a href={shown.creditUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
-          className="max-w-[90%] text-center text-[11px] text-muted underline">Foto: {shown.credit}</a>
+          className="overlay-2 max-w-[90%] text-center text-[11px] underline">Foto: {shown.credit}</a>
       )}
-      <span className="text-xs text-muted">Tippen zum Schließen</span>
+      <span className="overlay-2 text-xs">Tippen zum Schließen</span>
     </div>
   );
 }
