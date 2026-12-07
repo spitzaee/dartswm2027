@@ -10,6 +10,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "DartsWM2027",
   description: "Das Darts-WM-Tippspiel für die Kollegenrunde",
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "DartsWM2027", statusBarStyle: THEME === "mint" ? "default" : "black-translucent" },
 };
 
