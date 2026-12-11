@@ -1,8 +1,8 @@
 import "server-only";
 import { connection } from "next/server";
 import {
-  BONUS_CATEGORIES, bonusLockTime, bonusPoints, categoryStatus, tournamentState,
-  type BonusTip, type CategoryStatus, type StatKey,
+  BONUS_CATEGORIES, bonusLockTime, bonusPoints, categoryStatus, eligiblePlayers, estimateDead, pickState, tournamentState,
+  type BonusTip, type CategoryStatus, type PickState, type StatKey,
 } from "./bonus";
 import { demoLeaderboard, demoMatches, demoPlayers } from "./demo";
 import { createClient } from "./supabase/server";
@@ -290,4 +290,112 @@ export async function getTipperDetail(userId: string): Promise<TipperDetail | nu
     gamePoints: (row?.points ?? 0) - (row?.bonus_points ?? 0), exactHits: row?.exact_hits ?? 0,
     games, hiddenGames: matches.length - visible.length, bonusVisible, bonus, players,
   };
+}
+
+/* ---------- Bonustipps aller Tipper ---------- */
+export type OverviewTipper = { user_id: string; name: string; avatar_url: string | null };
+
+export type OverviewPick = {
+  player: Player;
+  state: PickState;
+  tippers: OverviewTipper[];
+  /** Mehr als die Hälfte hat ihn getippt: diese Tipper NICHT */
+  except: OverviewTipper[] | null;
+};
+
+export type OverviewEstimate = { tipper: OverviewTipper; value: number; dead: boolean; points: number | null };
+
+export type OverviewCategory = {
+  id: string;
+  label: string;
+  hint: string;
+  points: string;
+  decided: boolean;
+  picks: OverviewPick[];
+  estimates: OverviewEstimate[];
+  actual: number | null;
+  avg: number | null;
+  median: number | null;
+};
+
+export type BonusOverview = { visible: boolean; lockAt: number | null; tipperCount: number; categories: OverviewCategory[]; meId?: string };
+
+export async function getBonusOverview(): Promise<BonusOverview> {
+  const [user, matches, players, board, { tips: rawTips, stats }] = await Promise.all([
+    getCurrentUser(), getMatches(), getPlayers(), getLeaderboard(), getBonusTipsAndStats(),
+  ]);
+  const tippers: OverviewTipper[] = board.map((r) => ({ user_id: r.user_id, name: r.display_name, avatar_url: r.avatar_url }));
+  const tips = isSupabaseConfigured ? rawTips : demoBonusTips(tippers, players);
+  const lockAt = bonusLockTime(matches);
+  const visible = !isSupabaseConfigured || (lockAt !== null && Date.now() >= lockAt);
+  if (!visible) return { visible, lockAt, tipperCount: tippers.length, categories: [], meId: user?.id };
+
+  const byUser = new Map(tippers.map((t) => [t.user_id, t]));
+  const byPlayer = new Map(players.map((p) => [p.id, p]));
+  const state = tournamentState(matches);
+  const statuses = Object.fromEntries(BONUS_CATEGORIES.map((c) => [c.id, categoryStatus(c, state, players, stats)]));
+  const points = bonusPoints(tips, statuses);
+
+  const categories = BONUS_CATEGORIES.map((c): OverviewCategory => {
+    const st = statuses[c.id];
+    const catTips = tips.filter((t) => t.category === c.id && byUser.has(t.user_id));
+    const base = {
+      id: c.id, label: c.label, hint: c.hint, decided: st.decided,
+      points: c.kind === "estimate" ? `bis ${c.exactPoints ?? c.points} Punkte` : c.picks > 1 ? `je ${c.points} Punkte` : `${c.points} Punkte`,
+      picks: [] as OverviewPick[], estimates: [] as OverviewEstimate[], actual: st.actual, avg: null as number | null, median: null as number | null,
+    };
+    if (c.kind === "estimate") {
+      const valid = catTips.filter((t) => t.number_value !== null);
+      const values = valid.map((t) => t.number_value!);
+      base.estimates = valid
+        .map((t) => ({
+          tipper: byUser.get(t.user_id)!, value: t.number_value!,
+          dead: st.decided ? (points.get(t.user_id)?.[c.id] ?? 0) === 0 : estimateDead(t.number_value!, values, st.actual),
+          points: st.decided ? points.get(t.user_id)?.[c.id] ?? 0 : null,
+        }))
+        .sort((a, b) => b.value - a.value);
+      if (values.length) {
+        const s = [...values].sort((a, b) => a - b);
+        base.avg = values.reduce((x, y) => x + y, 0) / values.length;
+        base.median = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+      }
+      return base;
+    }
+    const counts = new Map<number, string[]>();
+    catTips.forEach((t) => t.player_ids.forEach((id) => counts.set(id, [...(counts.get(id) ?? []), t.user_id])));
+    const voters = new Set(catTips.map((t) => t.user_id));
+    base.picks = [...counts]
+      .filter(([id]) => byPlayer.has(id))
+      .map(([id, users]) => {
+        const p = byPlayer.get(id)!;
+        const set = new Set(users);
+        const except = users.length > voters.size / 2 && users.length >= 4
+          ? tippers.filter((t) => voters.has(t.user_id) && !set.has(t.user_id)) : null;
+        return {
+          player: p, state: pickState(c, id, state, st, players), except,
+          tippers: tippers.filter((t) => set.has(t.user_id)),
+        };
+      })
+      .sort((a, b) => b.tippers.length - a.tippers.length || (a.player.world_rank ?? 9999) - (b.player.world_rank ?? 9999));
+    return base;
+  });
+
+  return { visible, lockAt, tipperCount: tippers.length, categories, meId: user?.id };
+}
+
+/** Demo: Beispiel-Bonustipps für die Demo-Tipper */
+function demoBonusTips(tippers: OverviewTipper[], players: Player[]): BonusTip[] {
+  const out: BonusTip[] = [];
+  tippers.forEach((t, i) => BONUS_CATEGORIES.forEach((c, ci) => {
+    if (c.kind === "estimate") {
+      out.push({ user_id: t.user_id, category: c.id, player_ids: [], number_value: c.stat === "total_180s" ? 900 + ((i * 53 + 17) % 320) : (i * 5) % 4 });
+      return;
+    }
+    const pool = eligiblePlayers(players, c.filter);
+    if (!pool.length) return;
+    const ids = new Set<number>();
+    for (let k = 0; ids.size < Math.min(c.picks, pool.length) && k < 20; k++) ids.add(pool[((i % 3) * k + k + ci + (i > 5 ? i : 0)) % pool.length].id);
+    out.push({ user_id: t.user_id, category: c.id, player_ids: [...ids], number_value: null });
+  }));
+  return out;
 }

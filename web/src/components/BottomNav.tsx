@@ -1,5 +1,5 @@
 "use client";
-import { House, ListOrdered, Network, Target } from "lucide-react";
+import { Gift, House, ListOrdered, Network, Target } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -7,6 +7,7 @@ const ITEMS = [
   { href: "/", label: "Start", Icon: House },
   { href: "/tippen", label: "Tippen", Icon: Target },
   { href: "/baum", label: "Baum", Icon: Network },
+  { href: "/bonus", label: "Bonustipps", Icon: Gift },
   { href: "/tabelle", label: "Tabelle", Icon: ListOrdered },
 ];
 

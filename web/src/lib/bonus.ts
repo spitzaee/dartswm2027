@@ -187,3 +187,40 @@ export function bonusPoints(
   }
   return result;
 }
+
+/* ---------- Übersicht: Kann ein Tipp noch gewinnen? ---------- */
+export type PickState = "correct" | "dead" | "open";
+
+const SEMI_LEVEL = ROUND_ORDER.sf;
+
+/** Spieler-Tipp in einer Kategorie: schon richtig, ausgeschieden (kann nicht mehr gewinnen) oder noch offen */
+export function pickState(
+  cat: BonusCategory, playerId: number, state: TournamentState, status: CategoryStatus, players: Player[],
+): PickState {
+  if (status.decided) return status.correct.includes(playerId) ? "correct" : "dead";
+  const reached = state.reached.get(playerId) ?? 0;
+  const out = state.eliminated.has(playerId);
+  switch (cat.kind) {
+    case "champion":
+      return out ? "dead" : "open";
+    case "semis":
+      return reached >= SEMI_LEVEL ? "correct" : out ? "dead" : "open";
+    case "furthest": {
+      if (!out) return "open";
+      // ausgeschieden und ein anderer Spieler der Kategorie ist schon weiter gekommen
+      const best = Math.max(0, ...players
+        .filter((p) => p.id !== playerId && isEligible(p, cat.filter))
+        .map((p) => state.reached.get(p.id) ?? 0));
+      return best > reached ? "dead" : "open";
+    }
+    default:
+      return "open";
+  }
+}
+
+/** Schätzung kann nicht mehr die nächste sein: Der Endwert ist mindestens `current`,
+ *  und ein höherer Tipp liegt dann in jedem Fall näher dran. */
+export function estimateDead(value: number, all: number[], current: number | null): boolean {
+  if (current === null || value >= current) return false;
+  return all.some((y) => y > value && value + y < 2 * current);
+}
