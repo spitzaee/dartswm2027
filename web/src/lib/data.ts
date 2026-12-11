@@ -71,6 +71,39 @@ export async function getPlayers(): Promise<Player[]> {
   return data as Player[];
 }
 
+export type UserTip = Tip & { user_id: string };
+
+/** Alle sichtbaren Tipps zu den angegebenen Spielen. RLS liefert fremde Tipps erst nach Tippschluss,
+ *  deshalb zusätzlich, wer bei offenen Spielen schon getippt hat (ohne Ergebnis). */
+export async function getTipsFor(matches: MatchView[], userIds: string[], meId?: string): Promise<{ tips: UserTip[]; tipped: Set<string> }> {
+  if (!matches.length) return { tips: [], tipped: new Set() };
+  if (!isSupabaseConfigured) return demoTips(matches, userIds, meId);
+  const supabase = await createClient();
+  const ids = matches.map((m) => m.id);
+  const [{ data }, { data: done }] = await Promise.all([
+    supabase.from("tips").select("user_id, match_id, score1, score2").in("match_id", ids),
+    supabase.rpc("tipped_users", { match_ids: ids }),
+  ]);
+  const tips = (data ?? []) as UserTip[];
+  const tipped = new Set<string>(tips.map((t) => `${t.user_id}:${t.match_id}`));
+  ((done ?? []) as { user_id: string; match_id: number }[]).forEach((t) => tipped.add(`${t.user_id}:${t.match_id}`));
+  return { tips, tipped };
+}
+
+/** Demo: feste Beispieltipps, eigene = myTip */
+function demoTips(matches: MatchView[], userIds: string[], meId?: string) {
+  const tips: UserTip[] = [];
+  userIds.forEach((u, ui) => matches.forEach((m, mi) => {
+    if (u === meId) { if (m.myTip) tips.push({ ...m.myTip, user_id: u }); return; }
+    const h = (ui * 7 + mi * 3) % 11;
+    if (isOpen(m) && h > 6) return;
+    const win = m.round.sets_to_win, lose = h % win;
+    tips.push(h % 3 ? { user_id: u, match_id: m.id, score1: win, score2: lose } : { user_id: u, match_id: m.id, score1: lose, score2: win });
+  }));
+  const tipped = new Set(tips.map((t) => `${t.user_id}:${t.match_id}`));
+  return { tips: tips.filter((t) => t.user_id === meId || !matches.find((m) => m.id === t.match_id && isOpen(m))), tipped };
+}
+
 async function getBonusTipsAndStats(): Promise<{ tips: BonusTip[]; stats: Partial<Record<StatKey, number | null>> }> {
   if (!isSupabaseConfigured) return { tips: [], stats: {} };
   const supabase = await createClient();

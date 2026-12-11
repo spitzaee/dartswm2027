@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { LeaderRows } from "@/components/LeaderRows";
+import { SessionTips } from "@/components/SessionTips";
 import { MatchCard } from "@/components/MatchCard";
 import { NextLock } from "@/components/NextLock";
-import { getCurrentUser, getLeaderboard, getMatches } from "@/lib/data";
+import { getCurrentUser, getLeaderboard, getMatches, getTipsFor } from "@/lib/data";
+import { activeSession } from "@/lib/sessions";
 
 export default async function Home() {
   const [user, matches, board] = await Promise.all([getCurrentUser(), getMatches(), getLeaderboard()]);
   const myIdx = board.findIndex((r) => r.user_id === user?.id);
   const me = board[myIdx];
   const live = matches.filter((m) => m.status === "live");
+  const session = activeSession(matches);
+  const { tips, tipped } = await getTipsFor(session?.matches ?? [], board.map((r) => r.user_id), user?.id);
 
   return (
     <div className="min-[900px]:grid min-[900px]:grid-cols-[1fr_380px] min-[900px]:gap-8">
@@ -31,8 +35,17 @@ export default async function Home() {
       </div>
 
       <div>
-        <div className="section-title min-[900px]:!mt-2">Tabelle <Link href="/tabelle">Komplett</Link></div>
-        <LeaderRows rows={board.slice(0, 5)} meId={user?.id} />
+        {session ? (
+          <>
+            <div className="section-title min-[900px]:!mt-2">Tipps der Session <Link href="/tabelle">Tabelle</Link></div>
+            <SessionTips session={session} rows={board} tips={tips} tipped={tipped} meId={user?.id} />
+          </>
+        ) : (
+          <>
+            <div className="section-title min-[900px]:!mt-2">Tabelle <Link href="/tabelle">Komplett</Link></div>
+            <LeaderRows rows={board.slice(0, 5)} meId={user?.id} />
+          </>
+        )}
       </div>
     </div>
   );
