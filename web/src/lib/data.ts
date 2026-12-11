@@ -299,8 +299,8 @@ export type OverviewPick = {
   player: Player;
   state: PickState;
   tippers: OverviewTipper[];
-  /** Mehr als die Hälfte hat ihn getippt: diese Tipper NICHT */
-  except: OverviewTipper[] | null;
+  /** Alle Tipper haben ihn gewählt – dann nur „Alle“ statt jeder Name */
+  all: boolean;
 };
 
 export type OverviewEstimate = { tipper: OverviewTipper; value: number; dead: boolean; points: number | null };
@@ -312,6 +312,7 @@ export type OverviewCategory = {
   points: string;
   decided: boolean;
   picks: OverviewPick[];
+  voters: number;
   estimates: OverviewEstimate[];
   actual: number | null;
   avg: number | null;
@@ -342,7 +343,7 @@ export async function getBonusOverview(): Promise<BonusOverview> {
     const base = {
       id: c.id, label: c.label, hint: c.hint, decided: st.decided,
       points: c.kind === "estimate" ? `bis ${c.exactPoints ?? c.points} Punkte` : c.picks > 1 ? `je ${c.points} Punkte` : `${c.points} Punkte`,
-      picks: [] as OverviewPick[], estimates: [] as OverviewEstimate[], actual: st.actual, avg: null as number | null, median: null as number | null,
+      picks: [] as OverviewPick[], voters: 0, estimates: [] as OverviewEstimate[], actual: st.actual, avg: null as number | null, median: null as number | null,
     };
     if (c.kind === "estimate") {
       const valid = catTips.filter((t) => t.number_value !== null);
@@ -363,16 +364,14 @@ export async function getBonusOverview(): Promise<BonusOverview> {
     }
     const counts = new Map<number, string[]>();
     catTips.forEach((t) => t.player_ids.forEach((id) => counts.set(id, [...(counts.get(id) ?? []), t.user_id])));
-    const voters = new Set(catTips.map((t) => t.user_id));
+    base.voters = new Set(catTips.map((t) => t.user_id)).size;
     base.picks = [...counts]
       .filter(([id]) => byPlayer.has(id))
       .map(([id, users]) => {
         const p = byPlayer.get(id)!;
         const set = new Set(users);
-        const except = users.length > voters.size / 2 && users.length >= 4
-          ? tippers.filter((t) => voters.has(t.user_id) && !set.has(t.user_id)) : null;
         return {
-          player: p, state: pickState(c, id, state, st, players), except,
+          player: p, state: pickState(c, id, state, st, players), all: set.size === tippers.length && set.size > 1,
           tippers: tippers.filter((t) => set.has(t.user_id)),
         };
       })

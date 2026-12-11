@@ -18,7 +18,7 @@ export function BonusCategoryCard({ cat, index, meId }: { cat: OverviewCategory;
 
 function PickList({ cat, meId }: { cat: OverviewCategory; meId?: string }) {
   const single = cat.id !== "semis";
-  const voters = Math.max(1, ...cat.picks.map((p) => p.tippers.length + (p.except?.length ?? 0)));
+  const voters = Math.max(1, cat.voters);
   return (
     <div className="mt-3">
       {cat.picks.map((pk, i) => (
@@ -48,11 +48,8 @@ function Chips({ pick, meId }: { pick: OverviewPick; meId?: string }) {
   const tone = pick.state === "correct" ? "border-pos/60 bg-pos/10" : "border-line bg-raised";
   return (
     <div className="mt-1.5 flex flex-wrap gap-1.5">
-      {pick.except ? (
-        <>
-          <span className={`flex h-7 items-center rounded-full border px-2.5 text-xs font-medium ${tone}`}>{pick.except.length ? "Alle außer" : `Alle ${pick.tippers.length}`}</span>
-          {pick.except.map((t) => <Chip key={t.user_id} t={t} me={t.user_id === meId} className="border-dashed border-line-strong text-muted line-through" />)}
-        </>
+      {pick.all ? (
+        <span className={`flex h-7 items-center rounded-full border px-2.5 text-xs font-medium ${tone}`}>Alle {pick.tippers.length}</span>
       ) : (
         pick.tippers.map((t) => <Chip key={t.user_id} t={t} me={t.user_id === meId} className={tone} />)
       )}
