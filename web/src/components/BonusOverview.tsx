@@ -82,15 +82,15 @@ function EstimateList({ cat, meId }: { cat: OverviewCategory; meId?: string }) {
               <span className={`truncate ${e.dead ? "line-through" : ""}`}>{e.tipper.name}</span>
             </span>
             <span className="relative h-3 rounded-full bg-raised">
-              <span className={`absolute inset-y-0 left-0 rounded-full ${e.points ? "bg-pos" : "border border-line bg-card"}`} style={{ width: pct(e.value) }} />
-              {cat.actual !== null && <span className="absolute -inset-y-2 w-0.5 bg-neg" style={{ left: pct(cat.actual) }} aria-hidden="true" />}
+              <span className={`absolute inset-y-0 left-0 rounded-full bg-accent`} style={{ width: pct(e.value) }} />
+              {cat.actual !== null && <span className="absolute -inset-y-2 w-0.5 bg-text" style={{ left: pct(cat.actual) }} aria-hidden="true" />}
             </span>
             <span className="num text-right text-base">{e.value}{e.points ? <span className="ml-1 text-xs text-pos">+{e.points}</span> : null}</span>
           </div>
         ))}
       </div>
       {cat.actual !== null && (
-        <p className="meta mt-2 flex items-center gap-1.5"><span className="inline-block h-3 w-0.5 bg-neg" aria-hidden="true" />
+        <p className="meta mt-2 flex items-center gap-1.5"><span className="inline-block h-3 w-0.5 bg-text" aria-hidden="true" />
           {cat.decided ? "Endstand" : "Aktueller Stand"}: <span className="num text-text">{cat.actual}</span>
         </p>
       )}
