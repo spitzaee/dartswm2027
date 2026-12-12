@@ -44,8 +44,6 @@ export function SessionTips({ session, rows, tips, meId }: {
         </div>
 
         {rows.map((r, i) => {
-          const sessionPts = ms.reduce((s, m) => s + (points(m, tipOf.get(`${r.user_id}:${m.id}`)) ?? 0), 0);
-          const anyDone = ms.some((m) => m.status === "finished");
           return (
             <div key={r.user_id}
               className={`grid items-center gap-x-1 rounded-[10px] border px-1 py-1.5 ${r.user_id === meId ? "border-[var(--me-border)]" : "border-transparent"}`}
@@ -56,8 +54,8 @@ export function SessionTips({ session, rows, tips, meId }: {
                 <span className="truncate text-sm font-medium">{r.display_name}</span>
               </Link>
               {ms.map((m) => <TipCell key={m.id} m={m} tip={tipOf.get(`${r.user_id}:${m.id}`)} />)}
-              <span className="num text-right text-sm font-medium" title={anyDone ? `${sessionPts} Punkte in dieser Session` : "Gesamtpunkte"}>
-                {anyDone ? `+${sessionPts}` : r.points}
+              <span className="num text-right text-sm font-medium" title="Gesamtpunkte">
+                {r.points}
               </span>
             </div>
           );
