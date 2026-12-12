@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
 import type { UserTip } from "@/lib/data";
 import { lastName } from "@/lib/names";
 import type { Session } from "@/lib/sessions";
@@ -18,8 +17,8 @@ function points(m: MatchView, t: UserTip | undefined): number | null {
 }
 
 /** Alle Tipper (in Tabellenreihenfolge) mit ihren Tipps für die Spiele der aktiven Session */
-export function SessionTips({ session, rows, tips, tipped, meId }: {
-  session: Session; rows: LeaderRow[]; tips: UserTip[]; tipped: Set<string>; meId?: string;
+export function SessionTips({ session, rows, tips, meId }: {
+  session: Session; rows: LeaderRow[]; tips: UserTip[]; meId?: string;
 }) {
   const ms = session.matches;
   const tipOf = new Map(tips.map((t) => [`${t.user_id}:${t.match_id}`, t]));
@@ -56,7 +55,7 @@ export function SessionTips({ session, rows, tips, tipped, meId }: {
                 <span className="hidden min-[420px]:block"><UserAvatar name={r.display_name} url={r.avatar_url} size={28} /></span>
                 <span className="truncate text-sm font-medium">{r.display_name}</span>
               </Link>
-              {ms.map((m) => <TipCell key={m.id} m={m} tip={tipOf.get(`${r.user_id}:${m.id}`)} done={tipped.has(`${r.user_id}:${m.id}`)} />)}
+              {ms.map((m) => <TipCell key={m.id} m={m} tip={tipOf.get(`${r.user_id}:${m.id}`)} />)}
               <span className="num text-right text-sm font-medium" title={anyDone ? `${sessionPts} Punkte in dieser Session` : "Gesamtpunkte"}>
                 {anyDone ? `+${sessionPts}` : r.points}
               </span>
@@ -68,12 +67,11 @@ export function SessionTips({ session, rows, tips, tipped, meId }: {
   );
 }
 
-function TipCell({ m, tip, done }: { m: MatchView; tip: UserTip | undefined; done: boolean }) {
+function TipCell({ m, tip }: { m: MatchView; tip: UserTip | undefined }) {
   const base = "num flex h-7 items-center justify-center rounded-md text-[13px]";
   if (!tip) {
-    // Fremder Tipp bei offenem Spiel: geheim – nur zeigen, ob schon getippt wurde
-    if (isOpen(m) && done) return <span className={`${base} text-pos`} title="Getippt – Tipp ist bis zum Tippschluss geheim"><Check size={14} /></span>;
-    return <span className={`${base} text-muted`} title="Kein Tipp">–</span>;
+    // Fremde Tipps sind bis zum Tippschluss geheim
+    return <span className={`${base} text-muted`} title={isOpen(m) ? "Tipp ist bis zum Tippschluss geheim" : "Kein Tipp"}>–</span>;
   }
   const p = points(m, tip);
   const tone = p === 4 ? "bg-pos/15 text-pos font-medium" : p === 2 ? "bg-raised" : p === 0 ? "text-muted line-through" : "";

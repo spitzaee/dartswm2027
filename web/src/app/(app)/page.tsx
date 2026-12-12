@@ -12,7 +12,7 @@ export default async function Home() {
   const me = board[myIdx];
   const live = matches.filter((m) => m.status === "live");
   const session = activeSession(matches);
-  const { tips, tipped } = await getTipsFor(session?.matches ?? [], board.map((r) => r.user_id), user?.id);
+  const tips = await getTipsFor(session?.matches ?? [], board.map((r) => r.user_id), user?.id);
 
   return (
     <div className="min-[900px]:grid min-[900px]:grid-cols-[1fr_380px] min-[900px]:gap-8">
@@ -38,7 +38,7 @@ export default async function Home() {
         {session ? (
           <>
             <div className="section-title min-[900px]:!mt-2">Tipps der Session <Link href="/tabelle">Tabelle</Link></div>
-            <SessionTips session={session} rows={board} tips={tips} tipped={tipped} meId={user?.id} />
+            <SessionTips session={session} rows={board} tips={tips} meId={user?.id} />
           </>
         ) : (
           <>
