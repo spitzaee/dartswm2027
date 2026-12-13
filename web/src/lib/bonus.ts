@@ -7,7 +7,7 @@ import type { MatchView, Player } from "./types";
 
 export type BonusFilter = "all" | "german" | "outsider" | "world" | "debut" | "women";
 export type BonusKind = "champion" | "semis" | "furthest" | "estimate" | "adminpick";
-export type StatKey = "total_180s" | "total_9darters" | "worst_avg_r1";
+export type StatKey = "total_180s" | "total_9darters" | "worst_avg_r1" | "worst_avg_r1_lead";
 
 export type BonusCategory = {
   id: string;
@@ -85,6 +85,7 @@ type TournamentState = {
   eliminated: Set<number>;
   champion: number | null;
   qfWinners: number[] | null;   // nur wenn alle 4 Viertelfinals beendet
+  r1Done: Set<number>;          // Spieler, deren Erstrundenspiel beendet ist
 };
 
 function winnerOf(m: MatchView): { w: number; l: number } | null {
@@ -95,6 +96,7 @@ function winnerOf(m: MatchView): { w: number; l: number } | null {
 export function tournamentState(matches: MatchView[]): TournamentState {
   const reached = new Map<number, number>();
   const eliminated = new Set<number>();
+  const r1Done = new Set<number>();
   let champion: number | null = null;
   const qf = matches.filter((m) => m.round.id === "qf");
   for (const m of matches) {
@@ -103,6 +105,7 @@ export function tournamentState(matches: MatchView[]): TournamentState {
     const r = winnerOf(m);
     if (r) {
       eliminated.add(r.l);
+      if (m.round.id === "r1") { r1Done.add(r.w); r1Done.add(r.l); }
       // Sieger hat die nächste Runde erreicht – auch wenn das Spiel dort noch nicht angelegt ist
       reached.set(r.w, Math.max(reached.get(r.w) ?? 0, lvl + 1));
       if (m.round.id === "f") { champion = r.w; reached.set(r.w, CHAMPION_LEVEL); }
@@ -110,13 +113,14 @@ export function tournamentState(matches: MatchView[]): TournamentState {
   }
   const qfResults = qf.map(winnerOf);
   const qfWinners = qf.length === 4 && qfResults.every(Boolean) ? qfResults.map((r) => r!.w) : null;
-  return { reached, eliminated, champion, qfWinners };
+  return { reached, eliminated, champion, qfWinners, r1Done };
 }
 
 export type CategoryStatus = {
   decided: boolean;
   correct: number[];      // richtige Spieler (bei Schätzungen leer)
   actual: number | null;  // Schätzungen: tatsächlicher Wert
+  lead?: number | null;   // adminpick: vorläufig führender Spieler
 };
 
 export function categoryStatus(
@@ -130,7 +134,8 @@ export function categoryStatus(
       return state.qfWinners ? { decided: true, correct: state.qfWinners, actual: null } : none;
     case "adminpick": {
       const id = cat.stat ? stats[cat.stat] ?? null : null;
-      return id !== null ? { decided: true, correct: [id], actual: null } : none;
+      if (id !== null) return { decided: true, correct: [id], actual: null };
+      return { ...none, lead: stats.worst_avg_r1_lead ?? null };
     }
     case "estimate": {
       const actual = cat.stat ? stats[cat.stat] ?? null : null;
@@ -213,6 +218,9 @@ export function pickState(
         .map((p) => state.reached.get(p.id) ?? 0));
       return best > reached ? "dead" : "open";
     }
+    case "adminpick":
+      // Erstrundenspiel beendet und schlechter war bisher jemand anderes
+      return status.lead != null && status.lead !== playerId && state.r1Done.has(playerId) ? "dead" : "open";
     default:
       return "open";
   }

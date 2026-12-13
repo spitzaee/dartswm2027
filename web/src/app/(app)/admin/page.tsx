@@ -17,7 +17,7 @@ export default async function AdminPage() {
       <>
         <h1 className="page-title">Admin (Demo)</h1>
         <AdminPanel players={dp} rounds={[{ id: "r1", name: "1. Runde", sets_to_win: 3 }]}
-          stats={{ total_180s: null, total_9darters: null, worst_avg_r1: null }} users={[]} usersError={null} meId="demo-me"
+          stats={{ total_180s: null, total_9darters: null, worst_avg_r1: null, worst_avg_r1_lead: null }} users={[]} usersError={null} meId="demo-me"
           matches={dm.map((m, i) => ({ id: m.id, round_id: m.round.id, bracket_pos: i + 1, player1_id: m.p1?.id ?? null,
             player2_id: m.p2?.id ?? null, scheduled_at: m.scheduled_at, status: m.status, score1: m.score1, score2: m.score2 }))} />
       </>
@@ -53,7 +53,7 @@ export default async function AdminPage() {
         users={(users.data ?? []) as AdminUser[]}
         usersError={users.error ? "Tipper-Liste nicht verfügbar – bitte supabase/06_admin_users.sql ausführen." : null}
         meId={user.id}
-        stats={{ total_180s: statMap.total_180s ?? null, total_9darters: statMap.total_9darters ?? null, worst_avg_r1: statMap.worst_avg_r1 ?? null }}
+        stats={{ total_180s: statMap.total_180s ?? null, total_9darters: statMap.total_9darters ?? null, worst_avg_r1: statMap.worst_avg_r1 ?? null, worst_avg_r1_lead: statMap.worst_avg_r1_lead ?? null }}
       />
     </>
   );

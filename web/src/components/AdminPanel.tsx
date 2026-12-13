@@ -24,7 +24,7 @@ const toLocalInput = (iso: string | null) => {
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 
 type Tab = "today" | "results" | "matches" | "players" | "tipper" | "bonus";
-type Stats = { total_180s: number | null; total_9darters: number | null; worst_avg_r1: number | null };
+type Stats = { total_180s: number | null; total_9darters: number | null; worst_avg_r1: number | null; worst_avg_r1_lead: number | null };
 
 export function AdminPanel({ players, rounds, matches, stats, users, usersError, meId }: {
   players: Player[]; rounds: Round[]; matches: AdminMatch[]; stats: Stats;
@@ -158,6 +158,17 @@ Alle Spiel- und Bonustipps werden gelöscht. Das kann nicht rückgängig gemacht
             <select className="input !w-48" value={stats.worst_avg_r1 ?? ""} disabled={pending}
               onChange={(e) => run(() => setStat("worst_avg_r1", e.target.value ? Number(e.target.value) : null), "Gespeichert")}>
               <option value="">– noch offen –</option>
+              {[...players].sort((a, b) => a.name.localeCompare(b.name)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="flex-1 font-medium">
+              Bisher schlechtester R1
+              <span className="block text-xs font-normal text-muted">vorläufig – alle anderen mit beendetem R1-Spiel werden durchgestrichen, gibt noch keine Punkte</span>
+            </span>
+            <select className="input !w-48" value={stats.worst_avg_r1_lead ?? ""} disabled={pending}
+              onChange={(e) => run(() => setStat("worst_avg_r1_lead", e.target.value ? Number(e.target.value) : null), "Gespeichert")}>
+              <option value="">– keiner –</option>
               {[...players].sort((a, b) => a.name.localeCompare(b.name)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </div>
