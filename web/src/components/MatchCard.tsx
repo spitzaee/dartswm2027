@@ -52,6 +52,7 @@ export function MatchCard({ match }: { match: MatchView }) {
   if (done) status = <span className="status">Beendet</span>;
   else if (match.status === "live") status = <span className="status live">Live</span>;
   else if (now === null) status = <span className="status">&nbsp;</span>;
+  else if (lock === null) status = <span className="status">Termin offen</span>;
   else if (!open) status = <span className="status">Tipps gesperrt</span>;
   else {
     const left = (lock ?? 0) - now;
@@ -104,7 +105,7 @@ export function MatchCard({ match }: { match: MatchView }) {
         <>
           <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[13px]">
             <span className="text-text-2">
-              {tip ? <>Dein Tipp <span className="num text-text">{tip[0]}:{tip[1]}</span></> : "Kein Tipp abgegeben"}
+              {tip ? <>Dein Tipp <span className="num text-text">{tip[0]}:{tip[1]}</span></> : lock === null ? "Tippen geht, sobald der Termin feststeht" : "Kein Tipp abgegeben"}
             </span>
             {pts !== null ? <span className={`pts ${pts > 0 ? "hit" : ""}`}>+{pts} Pkt</span>
               : match.status === "live" ? <span className="meta">läuft</span> : null}

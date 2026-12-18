@@ -1,12 +1,16 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { advanceWinner } from "./advance";
+import { advanceWinner, healBracket } from "./advance";
+import { planSessions } from "./schedule";
 
 /**
  * Holt Spielstände und Endergebnisse von Bzzoiro Sports Data (BSD) und trägt sie ein.
  * - Nur Spiele, deren Session schon begonnen hat und die noch nicht beendet sind.
  * - Von Hand eingetragene Ergebnisse (result_source = 'manual') werden nie überschrieben.
- * - Läuft gerade keine Session, wird die API gar nicht erst abgefragt (spart Kontingent).
+ * - Trägt ab Runde 2 den Session-Beginn (= Tippschluss) ein, sobald die Paarung feststeht und die Quelle
+ *   einen echten Termin hat. Vorhandene Termine werden nie geändert.
+ * - Läuft gerade keine Session, wird die API höchstens einmal pro Stunde und nur für fehlende Termine abgefragt
+ *   (Kontingent: 100 Abrufe pro Tag).
  */
 
 const BASE = "https://sports.bzzoiro.com/darts/api/v2";
@@ -40,6 +44,7 @@ export type SyncReport = {
   candidates: number;
   apiMatches: number;
   updated: string[];
+  scheduled: string[];
   notFound: string[];
   warnings: string[];
 };
@@ -111,8 +116,9 @@ const isoDay = (d: Date) => d.toISOString().slice(0, 10);
  * maxAgeHours: nur Spiele, deren Session höchstens so lange her ist. Automatisch 12 h,
  * damit ein hängendes Spiel nicht die ganze Nacht Abrufe verbraucht; der Admin-Knopf schaut 3 Tage zurück.
  */
-export async function syncResults(supabase: SupabaseClient, maxAgeHours = 12): Promise<SyncReport> {
-  const report: SyncReport = { ok: true, candidates: 0, apiMatches: 0, updated: [], notFound: [], warnings: [] };
+export async function syncResults(supabase: SupabaseClient, maxAgeHours = 12, auto = false): Promise<SyncReport> {
+  const report: SyncReport = { ok: true, candidates: 0, apiMatches: 0, updated: [], scheduled: [], notFound: [], warnings: [] };
+  await healBracket(supabase);
   const token = process.env.BZZOIRO_TOKEN;
   if (!token) return { ...report, ok: false, error: "BZZOIRO_TOKEN ist nicht hinterlegt." };
 
@@ -129,13 +135,24 @@ export async function syncResults(supabase: SupabaseClient, maxAgeHours = 12): P
   }
   const ours = (data as unknown as OurMatch[]).filter((m) => m.result_source !== "manual");
   report.candidates = ours.length;
-  if (!ours.length) return { ...report, skipped: "Gerade gibt es keine offenen Spiele, deren Session schon begonnen hat." };
+
+  // Paarung steht fest, aber noch kein Termin → ohne Termin kann niemand tippen
+  const { data: untimedData } = await supabase.from("matches")
+    .select("id, round_id, p1:players!matches_player1_id_fkey(name), p2:players!matches_player2_id_fkey(name)")
+    .eq("status", "scheduled").is("scheduled_at", null)
+    .not("player1_id", "is", null).not("player2_id", "is", null);
+  const untimed = (untimedData ?? []) as unknown as OurMatch[];
+
+  // Kontingent schonen: alle 10 Minuten nur während einer Session, sonst einmal pro Stunde
+  const recent = ours.some((m) => Date.now() - Date.parse(m.scheduled_at!) < 6 * 3_600_000);
+  if (!ours.length && !untimed.length) return { ...report, skipped: "Gerade gibt es keine offenen Spiele, deren Session schon begonnen hat." };
+  if (auto && !recent && new Date().getUTCMinutes() >= 10) return { ...report, skipped: "Keine laufende Session – nächster Abruf zur vollen Stunde." };
 
   try {
     const tid = tournamentId();
-    const earliest = new Date(Math.min(...ours.map((m) => Date.parse(m.scheduled_at!))));
+    const earliest = new Date(Math.min(Date.now(), ...ours.map((m) => Date.parse(m.scheduled_at!))));
     const from = isoDay(new Date(earliest.getTime() - 86_400_000));
-    const to = isoDay(new Date(Date.now() + 86_400_000));
+    const to = isoDay(new Date(Date.now() + (untimed.length ? 21 : 1) * 86_400_000));
 
     const theirs: BzMatch[] = [];
     let next: string | null = `/matches/?tournament=${tid}&date_from=${from}&date_to=${to}&limit=200`;
@@ -145,6 +162,8 @@ export async function syncResults(supabase: SupabaseClient, maxAgeHours = 12): P
       next = page.next;
     }
     report.apiMatches = theirs.length;
+
+    await fillSchedule(supabase, untimed, theirs, report);
 
     for (const m of ours) {
       if (!m.p1 || !m.p2) continue;
@@ -200,11 +219,36 @@ export async function syncResults(supabase: SupabaseClient, maxAgeHours = 12): P
   return report;
 }
 
+/** Fehlende Termine eintragen – nur, wo noch keiner steht. */
+async function fillSchedule(supabase: SupabaseClient, untimed: OurMatch[], theirs: BzMatch[], report: SyncReport) {
+  const found = new Map(untimed.map((m) => [m.id, m.p1 && m.p2
+    ? theirs.find((t) => pairFits(t, m.p1!.name, m.p2!.name) || pairFits(t, m.p2!.name, m.p1!.name)) : undefined]));
+  const plan = planSessions(
+    untimed.map((m) => ({ id: m.id, round_id: m.round_id, match_date: found.get(m.id)?.match_date ?? null })),
+    theirs.map((t) => t.match_date),
+  );
+  for (const m of untimed) {
+    const start = plan.get(m.id);
+    if (!start) { report.warnings.push(`${label(m)}: noch kein Termin bekannt`); continue; }
+    if (Date.parse(start) <= Date.now()) { report.warnings.push(`${label(m)}: Termin liegt schon in der Vergangenheit – bitte von Hand eintragen`); continue; }
+    // Reihenfolge innerhalb der Session: Minuten seit Turnierstart (wird nur zum Sortieren verwendet)
+    const date = found.get(m.id)?.match_date;
+    const order = date ? { match_no: Math.round((Date.parse(date) - Date.parse("2026-12-11T00:00:00Z")) / 60_000) } : {};
+    const { error } = await supabase.from("matches").update({ scheduled_at: start, ...order })
+      .eq("id", m.id).is("scheduled_at", null);
+    if (error) report.warnings.push(`${label(m)}: ${error.message}`);
+    else report.scheduled.push(label(m));
+  }
+}
+
 /** Kurze deutsche Zusammenfassung für den Admin: Hauptmeldung plus Hinweise. */
 export function describeReport(r: SyncReport): { message: string; warning?: string } {
   if (r.error) return { message: r.error };
   if (r.skipped) return { message: r.skipped };
-  const message = r.updated.length ? `Aktualisiert: ${r.updated.join(", ")}` : "Keine neuen Ergebnisse.";
+  const message = [
+    r.updated.length ? `Aktualisiert: ${r.updated.join(", ")}` : "Keine neuen Ergebnisse.",
+    ...(r.scheduled.length ? [`Termin eingetragen: ${r.scheduled.join(", ")}`] : []),
+  ].join(" · ");
   const hints = [
     ...(r.notFound.length ? [`Bei Bzzoiro (noch) nicht gefunden: ${r.notFound.join(", ")}`] : []),
     ...r.warnings,

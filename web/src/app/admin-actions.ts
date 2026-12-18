@@ -102,7 +102,7 @@ export async function fetchResults(): Promise<SaveResult> {
   const supabase = await adminClient();
   const r = await syncResults(supabase, 72);
   if (!r.ok) return { ok: false, error: describeReport(r).message };
-  if (r.updated.length) revalidatePath("/", "layout");
+  if (r.updated.length || r.scheduled.length) revalidatePath("/", "layout");
   return { ok: true, ...describeReport(r) };
 }
 

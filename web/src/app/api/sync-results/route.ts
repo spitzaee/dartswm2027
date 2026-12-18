@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   if (!serviceKey) return Response.json({ ok: false, error: "SUPABASE_SERVICE_ROLE_KEY fehlt" }, { status: 500 });
 
   const supabase = createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false } });
-  const report = await syncResults(supabase);
-  if (report.updated.length) revalidatePath("/", "layout");
+  const report = await syncResults(supabase, 12, true);
+  if (report.updated.length || report.scheduled.length) revalidatePath("/", "layout");
   return Response.json(report, { status: report.ok ? 200 : 502 });
 }

@@ -77,7 +77,7 @@ function SlotCard({ slot, myPicks, compact }: { slot: Slot; myPicks: Picks; comp
         <div className="meta flex items-center justify-between border-b border-line px-3 py-1.5">
           <span>
             <span className="num">#{slot.pos}</span>
-            {m?.scheduled_at ? ` · ${new Date(m.scheduled_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${formatTime(m.scheduled_at)}` : " · Termin offen"}
+            {m?.scheduled_at ? ` · ${new Date(m.scheduled_at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", timeZone: "Europe/Vienna" })} ${formatTime(m.scheduled_at)}` : " · Termin offen"}
           </span>
           {status === "live" ? <span className="status live">Live</span> : status === "finished" ? <span>beendet</span> : null}
         </div>

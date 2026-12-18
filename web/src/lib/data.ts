@@ -40,9 +40,17 @@ export async function getMatches(): Promise<MatchView[]> {
   if (error) throw new Error(error.message);
 
   // RLS liefert: eigene Tipps immer, fremde nur nach Tippschluss
-  const { data: tips } = await supabase.from("tips").select("user_id, match_id, score1, score2");
+  // Supabase gibt höchstens 1000 Zeilen je Abfrage zurück – im Lauf der WM werden es mehr, also seitenweise laden
+  const tips: (Tip & { user_id: string })[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: page, error: tipError } = await supabase.from("tips").select("user_id, match_id, score1, score2")
+      .order("match_id").order("user_id").range(from, from + 999);
+    if (tipError) throw new Error(tipError.message);
+    tips.push(...(page ?? []));
+    if ((page ?? []).length < 1000) break;
+  }
   const byMatch = new Map<number, (Tip & { user_id: string })[]>();
-  (tips ?? []).forEach((t) => byMatch.set(t.match_id, [...(byMatch.get(t.match_id) ?? []), t]));
+  tips.forEach((t) => byMatch.set(t.match_id, [...(byMatch.get(t.match_id) ?? []), t]));
 
   const sorted = [...(matches ?? [])].sort((a, b) =>
     (a.scheduled_at ?? "9999").localeCompare(b.scheduled_at ?? "9999") || (a.match_no ?? 999) - (b.match_no ?? 999) || a.bracket_pos - b.bracket_pos);

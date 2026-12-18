@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { MatchStatus, Player, Round } from "@/lib/types";
 import { PlayerAvatar, UserAvatar } from "./Avatar";
 import { PhotoBulkUpload } from "./PhotoBulkUpload";
+import { MissingSchedule } from "./MissingSchedule";
 import { QuickResults } from "./QuickResults";
 
 export type AdminMatch = {
@@ -72,6 +73,10 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
         </div>
       )}
       {tab === "today" && (
+        <MissingSchedule matches={matches} rounds={rounds} byId={byId} pending={pending}
+          onSave={(id, u) => run(() => updateMatch(id, u), "Termin gespeichert")} />
+      )}
+      {tab === "today" && (
         <QuickResults matches={matches} rounds={rounds} byId={byId} pending={pending}
           onSave={(id, u) => run(() => updateMatch(id, u), u.status === "finished" ? `Ergebnis ${u.score1}:${u.score2} gespeichert` : "Spiel aktualisiert")} />
       )}
@@ -80,7 +85,7 @@ export function AdminPanel({ players, rounds, matches, stats, users, usersError,
         <div>
           {matches.length === 0 && <Empty text="Noch keine Spiele angelegt." />}
           {matches.map((m) => (
-            <ResultRow key={m.id} m={m} rounds={rounds} byId={byId} pending={pending}
+            <ResultRow key={`${m.id}-${m.status}-${m.score1}-${m.score2}-${m.scheduled_at}`} m={m} rounds={rounds} byId={byId} pending={pending}
               onSave={(u) => run(() => updateMatch(m.id, u), "Spiel aktualisiert")} />
           ))}
         </div>
